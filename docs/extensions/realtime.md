@@ -192,6 +192,18 @@ The extension adds two permissions on the **Permissions** page of the admin pane
 | **View who is typing** | View | See the typing indicator in a discussion. It can be given to guests, and with [Tags](tags.md) it can be granted per [restricted tag](tags.md#restricting-tags). |
 | **See who is typing anywhere on the forum** | Moderate | See typing across the whole forum, for example in [Deck](deck.md#typing-activity)'s **Typing activity** column. |
 
+## Sessions
+
+A member's live updates last only as long as the session they signed in with:
+
+- **Logging out** stops them in that browser.
+- **Revoking a session** from their **Settings** page stops them for that session only.
+- **Logging out everywhere**, **logging out of all other sessions**, **changing their password**, or their account being **deleted** stops them on every device. Sessions that are still valid reconnect by themselves straight away.
+- A session that **expires**, or one removed some other way (by an extension or straight from the database), stops receiving updates within 30 seconds.
+- An integration connected with an [API key](../rest-api.md#api-keys) stops receiving updates when the key is deleted.
+
+A page left open after its session has ended, an idle tab without **Remember me** for example, tells the member so and offers to log them in again.
+
 ## Running Behind TLS
 
 The daemon speaks plain HTTP. On an `https` forum, browsers will refuse to open an insecure websocket from a secure page, so the connection has to be terminated by your web server and proxied through.
@@ -219,11 +231,15 @@ To turn that off:
 php flarum realtime:serve --ignore-extension-toggles
 ```
 
+It also restarts when a session length is saved under **Advanced > Sessions**, so that it expires sessions on the same schedule as the forum. A length set in `config.php` instead needs a restart by hand.
+
 To force a restart yourself, which is the hook to use from a deployment script, ask the running daemon to stop and let the supervisor bring it back:
 
 ```bash
 php flarum realtime:halt
 ```
+
+Do this, and restart your queue workers, after every update of Flarum or its extensions: both load their code once, when they start, and keep running the old code until they restart.
 
 ## Troubleshooting
 
@@ -232,6 +248,8 @@ php flarum realtime:halt
 Those three tell you different things. If the direct and async events succeed, your backend can reach the daemon, so the `php-client-*` settings and the daemon itself are fine. If those two work but the queued one never arrives, the problem is your queue worker rather than realtime. If none of them succeed, the daemon is not reachable from PHP at all.
 
 **Nothing updates, and no errors.** Check the daemon is running (`supervisorctl status` or `systemctl status flarum-realtime.service`) and that a queue worker is running too. Realtime hands its pushes to the queue, so with no worker consuming it, events simply pile up. `realtime:info` above distinguishes the two cases.
+
+**Members still get updates after logging out.** If the daemon runs on a different machine from the forum, check their clocks. The forum's requests to end sessions are signed with the time they were sent, and the daemon refuses any more than ten minutes out.
 
 **`SendTriggerJob` fails every time.** Raise the queue worker's timeout. The default is 60 seconds, which this job can exceed on a busy forum:
 
