@@ -40,6 +40,7 @@ Flarum 3.0 will stop requiring each account's email address to be unique, so tha
 ### Discussions
 
 * **Mark all as read** now marks only the discussions the list is showing. The frontend sends the list's filters, with gambits applied, to the new `POST /api/discussions/read` endpoint, which takes the same `filter` parameter as the discussion index. With no filters, or only `unread`, it still sets the user's `marked_all_as_read_at` as before. With filters, it writes `discussion_user` read rows in bulk. That path does **not** raise `UserRead` or the per-discussion read events that reading one discussion raises, so an extension that reacts to a discussion being read won't hear about discussions marked read this way. Only the read columns of `discussion_user` are written, so your own columns on that table are kept. `DiscussionListState` has new `activeFilters()`, `marksEverythingAsRead()` and `markAllAsRead()` methods.
+* Discussions with no comments are still hidden from everyone but their author and users who can edit their posts. Extensions can now show more of them through a new discussion visibility ability, `viewEmpty`; Approval uses it so users who can approve posts see private discussions whose comments are all awaiting approval. The 2.1 betas instead counted private comments the actor could see, which overflowed the parser stack of SQLite before 3.46.1; that is gone. See [Discussion abilities core asks for](model-visibility.md#discussion-abilities-core-asks-for).
 
 ### Search
 
