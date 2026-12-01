@@ -109,8 +109,19 @@ Puts the forum into one of the [maintenance modes](config.md#maintenance-modes):
 | Low maintenance | Admins only. |
 | Safe mode | Admins only, and no extensions are booted. |
 | High maintenance | No one. This can only be set in `config.php`. |
+| Read-only mode | Everyone can browse, but no one can post or change anything. From Flarum 2.1. |
 
 In safe mode, you can choose extensions that are still allowed to boot. If the `safe_mode_extensions` key in `config.php` lists them, that list is used instead.
+
+#### Read-only mode
+
+From Flarum 2.1, read-only mode keeps the forum open while nothing on it can change, for example during a migration or a backup, or while you deal with spam. It covers every extension, not only Flarum's own features:
+
+- Everyone can still read the forum, search it and log in. Signing up is closed.
+- Posting, editing, liking, flagging and every other change are refused, and buttons for them are hidden. A notice at the top of the forum says it is read only.
+- Members can still mark discussions, notifications and messages as read, change their preferences (such as language and theme), unsubscribe from emails through their links, and log out, including **Log out everywhere** and revoking their sessions and tokens.
+- Admins are read-only too, so a change can't slip through by mistake. They can always turn read-only mode off. Turn on **Let administrators make changes in read-only mode** to let admins carry on as normal while everyone else is read-only.
+- Scheduled tasks pause until the mode ends, except the database queue worker. Queued jobs keep running, as the changes that are still allowed (such as revoking a token) queue work of their own.
 
 If `config.php` sets a maintenance mode with the `offline` key, it takes precedence. The page shows the mode it sets, and changes you make here only take effect once `config.php` no longer sets one.
 

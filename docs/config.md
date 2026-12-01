@@ -260,8 +260,9 @@ Flarum has a maintenance mode that can be enabled by setting the `offline` key i
 * `high` - No one can access the forum, not even admins.
 * `low` - Only admins can access the forum.
 * `safe` - Only admins can access the forum, and no extensions are booted.
+* `read_only` - From Flarum 2.1, everyone can browse the forum, but no one can post or change anything. See [read-only mode](admin.md#read-only-mode).
 
-Low maintenance and safe mode can also be set on the admin panel's [Advanced page](admin.md#maintenance). While `config.php` sets a mode, it takes precedence over the one chosen there.
+Low maintenance, safe mode and read-only mode can also be set on the admin panel's [Advanced page](admin.md#maintenance). While `config.php` sets a mode, it takes precedence over the one chosen there.
 
 ### FontAwesome
 

@@ -115,6 +115,8 @@ Because these applications choose their own name, members see them marked **unve
 
 To stop them, see [Choosing which applications may connect](#choosing-which-applications-may-connect).
 
+From Flarum 2.1, no new application can register itself while the forum is in [read-only mode](../admin.md#read-only-mode). Applications that are already registered keep working, and members can still sign in to them and disconnect them.
+
 ### Limits and clean-up
 
 Anyone can register an application without signing in, so the forum limits how often it happens from each IP address:

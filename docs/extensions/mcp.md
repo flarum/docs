@@ -200,6 +200,10 @@ Other extensions' data can be read in the same way. An extension decides whether
 
 When you give guests the [permission](#permissions), anyone can connect without signing in. They can read what guests can see on the forum. They can't change anything: a tool that would is refused, and the assistant is told to sign in.
 
+### In read-only mode
+
+From Flarum 2.1, while the forum is in [read-only mode](../admin.md#read-only-mode), assistants can still read everything the member can, and mark the member's notifications as read. Every other change is refused, and the assistant is told the forum is read only for now.
+
 ## Seeing what assistants can use
 
 The **Capabilities** tab of the extension's admin page lists everything the server offers, as an administrator sees it. Each member sees only what they are allowed to use.

@@ -166,6 +166,7 @@ module.exports = {
         'extend/mail',
         'extend/middleware',
         'extend/model-visibility',
+        'extend/read-only-mode',
         'extend/slugging',
         'extend/notifications',
         'extend/realtime',

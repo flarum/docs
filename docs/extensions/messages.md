@@ -30,6 +30,8 @@ A message to one member continues the conversation the two already have, rather 
 
 Only the members of a conversation can see it: the members it was sent to, and the current members of any group it was sent to. That includes admins and moderators: they can't read conversations they aren't part of.
 
+In [read-only mode](../admin.md#read-only-mode), from Flarum 2.1, members can still read their conversations and mark them as read, but can't send, edit or delete messages, or rename or leave conversations.
+
 ## Group conversations
 
 How many members one message can go to is set by **Recipients per message** (see [Settings](#settings)). Set it to 1 to turn group conversations off.
