@@ -168,6 +168,12 @@ class YourAccessToken extends AccessToken
   - `dialogs` gain a `groups` relationship, and `users` now holds only individually addressed members.
   - `groups` gain `canMessage`.
   - Who may see a dialog is now resolved through `Flarum\Messages\DialogAudience`, which includes the current members of recipient groups and excludes members who left; use it rather than the `dialog_user` table when you need a dialog's audience.
+- **Group members.** New endpoints `POST /api/dialogs/{id}/add-members` and `POST /api/dialogs/{id}/remove-members` (groups only) take `{"data": {"attributes": {"users": [{id}], "groups": [{id}]}}}` and answer with the dialog. Adding needs the actor to be able to start conversations and write in the group; removing, or adding back someone who left or was taken out, needs them to have started it or hold the new `dialog.removeMembers` permission.
+  - `dialogs` gain `user_id` (who started it, null when unknown), `canAddMembers` and `canRemoveMembers`.
+  - New notice types: `usersAdded` and `usersRemoved`, whose data is `{"users": [user IDs]}`, and `groupsAdded` and `groupsRemoved`, whose data is `{"groups": [group IDs]}`. They are stored like the other notices, as `dialog_messages` rows with that `type` and the JSON in `content`, and `dialog-messages` gain `eventUsers` and `eventGroups` relationships naming those the viewer may see.
+  - New events `Flarum\Messages\Dialog\Event\MembersAdded` and `MembersRemoved`.
+  - Leaving now always keeps the member's `dialog_user` row, with `left_at` set, so a recipient group added later doesn't bring them back.
+- **Refusing new conversations.** The user preference `refuseNewMessages` turns away new conversations, and being added to groups, from anyone without `dialog.messageUsersWithoutPermission`. `users` gain `refusesNewMessages`, on user lists, for those who may send messages.
 - **Editing, deleting and restoring messages.**
   - `dialog-messages` gain `editedAt`, `isHidden`, `hiddenAt` and, for those who may view IP addresses, `ipAddress`. On a deleted message, `contentHtml` is only sent to its author and to those who may delete it.
   - New events in `Flarum\Messages\DialogMessage\Event`: `Revised`, `Hidden`, `Restored`, `Deleting` and `Deleted`.

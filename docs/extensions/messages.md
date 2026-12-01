@@ -48,9 +48,19 @@ Everyone in the group can read the whole conversation, from its first message, i
 
 Any member of a group conversation can leave it with **Leave conversation**. They no longer see it, or hear about new messages in it. What they wrote stays for the others. When the last member leaves, the conversation and its messages are deleted.
 
-Leaving a conversation sent to a group is for good: the member doesn't get it back by staying in the group, or by joining it again. Such a conversation is never deleted by its members leaving.
+Leaving is for good: the member doesn't get the conversation back through a group it is sent to, now or later, by staying in that group or joining it again. Only whoever started the conversation, or a moderator, can [add them back](#adding-and-removing-members). A conversation sent to a group is never deleted by its members leaving.
 
 A conversation between two members can't be left.
+
+### Adding and removing members
+
+Any member who can write in a group conversation, and can start conversations, can add people to it with **Add people**, in the conversation's menu or its **Details**. Members with **Start conversations with groups** can add groups the same way. Everyone added can read the whole conversation, from its first message. Each person added is checked as a new recipient would be: they must be able to [reply](#members-who-cant-reply), mustn't [refuse new conversations](#refusing-new-conversations), and the conversation can't go past **Recipients per message**. A conversation has at most 10 groups.
+
+Whoever started the conversation, and groups with **Remove people from group conversations** (moderators by default), can take members and groups out of it, with the ✕ beside each in **Details**. Someone taken out loses the conversation as if they had left, even while they are in a group it was sent to; what they wrote stays. Taking out a group takes out those who could only read it through that group. Members leave, rather than take themselves out.
+
+Someone who left or was taken out can only be added back by whoever started the conversation, or a moderator. A conversation between two members can't have anyone added: start a group conversation instead.
+
+When you update from an earlier release, whoever wrote a conversation's first message is taken to have started it. Where that message was deleted forever, nobody is, and only moderators can take members out.
 
 ### Naming
 
@@ -60,7 +70,7 @@ Turning the setting off hides the names already given, rather than removing them
 
 ### Notices
 
-When a member leaves or names a group conversation, a notice in the conversation says so, such as *alice left the conversation*. Notices don't count as unread, aren't emailed, can't be found in search, and can't be edited or deleted by members.
+When a member leaves or names a group conversation, or adds or removes people or groups, a notice in the conversation says so, such as *alice left the conversation* or *alice added carol and dave*. Notices don't count as unread, aren't emailed, can't be found in search, and can't be edited or deleted by members.
 
 ## Members who can't reply
 
@@ -73,6 +83,12 @@ Admins, and any group you grant **Message users without messaging permission**, 
 A group conversation can only be started if every member chosen by name could reply, or by someone with **Message users without messaging permission**. Once it exists, a member who can't reply doesn't stop the others writing in it.
 
 When you update from an earlier release, conversations that an admin has already written in are opened to replies in the same way.
+
+## Refusing new conversations
+
+Members who don't want private messages can turn on **Don't let others start private conversations with me** in the privacy settings on their **Settings** page. Nobody can then start a conversation with them, put them in a new group conversation, or add them to one. When choosing who to message, they are shown as **Doesn't accept new messages** and can't be chosen, and **Send a message** on their profile says **This user doesn't accept new messages**.
+
+Conversations they are already in carry on. Admins, and any group you grant **Message users without messaging permission**, can still message them. The setting is off by default.
 
 ## The Messages page
 
@@ -146,11 +162,11 @@ Members can find text from their own conversations in the forum's search, where 
 
 So that a new account can't flood members' inboxes, each member can:
 
-- send one message every 10 seconds. Naming a group conversation counts as a message;
+- send one message every 10 seconds. Naming a group conversation, or adding people to one, waits the same way;
 - start at most 10 new conversations an hour;
-- reach at most 20 members an hour through the conversations they start, or as many as **Recipients per message** allows, if that's more. The members of a group a conversation is sent to count, so only members who can send messages without throttling can start a conversation with a group larger than that.
+- reach at most 20 members an hour through the conversations they start and the people and groups they add to group conversations, or as many as **Recipients per message** allows, if that's more. The members of a group count, so only members who can send messages without throttling can start a conversation with, or add, a group larger than that.
 
-Only conversations a member starts count: being added to someone else's group conversation doesn't use up their allowance.
+Only what a member does counts: being added to someone else's group conversation doesn't use up their allowance.
 
 With [likes](#likes), each member can like or unlike messages at most 30 times a minute, and any one message at most 4 times a minute.
 
@@ -177,6 +193,7 @@ Set these on the **Permissions** page of the admin panel:
 | **Message users without messaging permission** | Admins only | Messaging members who can't send messages themselves. They can then reply in that conversation. See [Members who can't reply](#members-who-cant-reply). |
 | **Edit own messages** | Until next reply | Editing messages the member sent, for the time you choose. See [Editing and deleting messages](#editing-and-deleting-messages). |
 | **Delete own messages** | Until next reply | Deleting messages the member sent, for the time you choose; they can restore them for as long. See [Editing and deleting messages](#editing-and-deleting-messages). |
+| **Remove people from group conversations** | Mods | Taking members and groups out of group conversations the member is in, and adding back those who left or were taken out. Whoever started a conversation can do this in it anyway. See [Adding and removing members](#adding-and-removing-members). |
 | **Delete messages forever** | Admins only | Removing deleted messages for good. |
 | **Send messages without throttling** | Admins only | Sending messages without [flood control](#flood-control). |
 | **View IP addresses of messages** | Admins only | Seeing the IP address each message was sent from. Messages records it for every message. |
@@ -190,5 +207,5 @@ Set these on the **Permissions** page of the admin panel:
 | Likes | Members can [like messages](#likes), and are alerted when someone likes theirs. |
 | [MCP](mcp.md) | AI assistants connected to the forum through MCP can list and read the member's conversations, send messages, mark conversations read, delete the member's own messages, and leave or rename group conversations, with the member's own permissions. |
 | [Statistics](statistics.md) | The **PM started** and **PM replies** statistics count conversations and the replies in them. |
-| [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, and when a message is edited, deleted, restored or deleted forever, with whose it was. It never records what a message says. |
+| [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, when a message is edited, deleted, restored or deleted forever, with whose it was, and each member and group added to or removed from a group conversation. It never records what a message says. |
 | [GDPR](gdpr.md) | A member's data export includes their messages. Erasing a member deletes their messages; anonymising them removes the IP addresses recorded with their messages and forgets how far they had read each conversation. Nobody, admins included, can message an anonymised member, in a new conversation or an existing one, and they aren't offered when choosing who to message. |

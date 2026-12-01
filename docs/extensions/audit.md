@@ -256,6 +256,10 @@ These actions cover [`flarum/messages`](messages.md). They record who sent what 
 - `dialog.message_hidden` — a message was deleted (payload as above).
 - `dialog.message_restored` — a deleted message was restored (payload as above).
 - `dialog.message_deleted` — a message was deleted forever (payload as above).
+- `dialog.member_added` — someone was added to a group conversation; one entry per person (payload: dialog ID, user ID).
+- `dialog.member_removed` — someone was taken out of a group conversation (payload as above).
+- `dialog.group_added` — a group was added to a group conversation; one entry per group (payload: dialog ID, group ID).
+- `dialog.group_removed` — a group was taken out of a group conversation (payload as above).
 
 Notices in a conversation, such as a member leaving or the conversation being renamed, aren't recorded.
 
