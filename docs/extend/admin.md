@@ -355,6 +355,8 @@ app.route('extension', { id: 'acme-interstellar', tab: 'advanced' });
 
 Switching tabs keeps unsaved changes, and a dot on a tab marks the one that has them. The save and reset buttons are shown under the settings of every tab, and apply to the whole page.
 
+Changes inside a [custom setting](#registering-settings) mark the tab it is shown on too, as long as it keeps its values with `this.setting(key)`, as in the example above. This works for keys you don't register as settings of their own, such as fields generated from a list of drivers.
+
 ### Registering Permissions
 
 Permissions can be found in 2 places. You can view each extension's individual permissions on their dedicated page, or you can view all permissions in the main permissions page.
