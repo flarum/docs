@@ -62,6 +62,7 @@ Here are the options core reads, with what each one does:
   array (
     'poweredByHeader' => true, // send the X-Powered-By: Flarum header
     'referrerPolicy' => 'same-origin', // the Referrer-Policy header sent with every response
+    'frameAncestors' => true, // which other sites may show the forum in a frame. See "Framing the forum" below
   ),
   'fontawesome' =>
   array (
@@ -166,6 +167,32 @@ To disable it, add the following to your `config.php`:
 ```
 
 When disabled, the widget is hidden from the dashboard, no outbound requests are made to discuss.flarum.org, and the scheduled refresh task is not registered.
+
+### Framing the forum
+
+Forum and admin pages tell browsers that only the forum itself may show them in a frame (an `iframe`), with the header `Content-Security-Policy: frame-ancestors 'self'`. This stops another site from loading the forum invisibly and tricking members into clicking its buttons.
+
+If your own site shows the forum in a frame, list the sites that may do so. The forum itself is always allowed:
+
+```php
+'headers' => [
+    'frameAncestors' => ['https://www.example.com', 'https://*.example.org'],
+],
+```
+
+Each entry is an origin (`https://www.example.com`), an origin with a wildcard subdomain (`https://*.example.org`) or a port, or a scheme such as `https:`. Browsers only compare the framing page's origin, so entries with a path, query or fragment are ignored, as are any other entries that aren't one of these. The same list applies to the admin panel.
+
+Set it to `false` to send no header at all, on any page, for example when your web server or proxy sends its own.
+
+Pages that are made to be framed keep their own rule whatever this is set to: the [Embed](extensions/embed.md) extension's `/embed/…` pages send no header, so any site may frame them as before. API responses and error pages don't send the header.
+
+:::info Before Flarum 2.1
+
+Flarum 2.0 let any site frame the forum. If your forum is shown in a frame on another site, add that site to `frameAncestors` when you update to 2.1, or the frame will stay empty.
+
+If your web server or proxy already sends `X-Frame-Options: DENY`, browsers now follow Flarum's `frame-ancestors 'self'` instead, which lets the forum frame its own pages. To keep `DENY`, set `frameAncestors` to `false` and have the server send `Content-Security-Policy: frame-ancestors 'none'` as well.
+
+:::
 
 ### Sessions
 

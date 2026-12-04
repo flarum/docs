@@ -150,6 +150,7 @@ class YourAccessToken extends AccessToken
 * **Translations.** A key missing from the user's language now falls back to the forum's default language.
 * **Slugs.** `slug()` now strips accents instead of replacing accented letters with hyphens, so slugs made from text with accents differ from 2.0's.
 * **Stricter API parameters.** The API now answers 400 for a malformed `include`, `page` or `filter[q]`, for page parameters it can't honour, and for a filter on a resource that has no searcher, and a user or discussion ID that isn't a valid number finds nothing. Clients that sent such requests and relied on them being ignored must fix them. See [Pagination](api.md#pagination).
+* **Framing.** Forum and admin responses now send `Content-Security-Policy: frame-ancestors 'self'`, configurable with `headers.frameAncestors` in `config.php`. A route your extension wants other sites to frame needs the new `FrameAncestors` extender. See [Letting Other Sites Frame a Route](routes.md#letting-other-sites-frame-a-route).
 * **Formatter.** The formatter cache is rebuilt whenever any extension is enabled or disabled.
 
 ### Posts and Responses
