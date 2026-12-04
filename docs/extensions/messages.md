@@ -60,6 +60,8 @@ Any member who can write in a group conversation, and can start conversations, c
 
 Whoever started the conversation, and groups with **Remove people from group conversations** (moderators by default), can take members and groups out of it, with the ✕ beside each in **Details**. Someone taken out loses the conversation as if they had left, even while they are in a group it was sent to; what they wrote stays. Taking out a group takes out those who could only read it through that group. Members leave, rather than take themselves out.
 
+Whoever started the conversation can't take out administrators, though: only groups with **Remove people from group conversations** can. Nor can they take out a group when an administrator could only read the conversation through it, unless that administrator is in it by name or through another group it was sent to. The ✕ isn't shown beside administrators or the Admins group; for other groups, the change is refused when they try.
+
 Someone who left or was taken out can only be added back by whoever started the conversation, or a moderator. A conversation between two members can't have anyone added: start a group conversation instead.
 
 When you update from an earlier release, whoever wrote a conversation's first message is taken to have started it. Where that message was deleted forever, nobody is, and only moderators can take members out.
@@ -195,7 +197,7 @@ Set these on the **Permissions** page of the admin panel:
 | **Message users without messaging permission** | Admins only | Messaging members who can't send messages themselves. They can then reply in that conversation. See [Members who can't reply](#members-who-cant-reply). |
 | **Edit own messages** | Until next reply | Editing messages the member sent, for the time you choose. See [Editing and deleting messages](#editing-and-deleting-messages). |
 | **Delete own messages** | Until next reply | Deleting messages the member sent, for the time you choose; they can restore them for as long. See [Editing and deleting messages](#editing-and-deleting-messages). |
-| **Remove people from group conversations** | Mods | Taking members and groups out of group conversations the member is in, and adding back those who left or were taken out. Whoever started a conversation can do this in it anyway. See [Adding and removing members](#adding-and-removing-members). |
+| **Remove people from group conversations** | Mods | Taking members and groups out of group conversations the member is in, and adding back those who left or were taken out. Whoever started a conversation can do this in it anyway, except to administrators. See [Adding and removing members](#adding-and-removing-members). |
 | **Delete messages forever** | Admins only | Removing deleted messages for good. |
 | **Send messages without throttling** | Admins only | Sending messages without [flood control](#flood-control). |
 | **View IP addresses of messages** | Admins only | Seeing the IP address each message was sent from. Messages records it for every message. |
