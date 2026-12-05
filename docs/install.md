@@ -33,6 +33,14 @@ These are the versions Flarum is actively developed and tested against. Note tha
 
 :::
 
+## Install on a hosted VM
+
+[Deploy Flarum on Weeny Cloud](https://weeny.cloud/deploy/flarum) installs
+the PikaPods Flarum container and MariaDB on a Weeny Cloud server. Initial
+administrator access is available through a private HTTPS URL. The
+[deployment recipe](https://weeny.cloud/recipes/flarum) describes the first
+login and which data to keep when moving or backing up the installation.
+
 ## Installing
 
 ### Installing by unpacking an archive
