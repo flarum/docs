@@ -16,6 +16,10 @@ Some of the most popular examples are the following:
 - [FoF Open Collective](https://github.com/FriendsOfFlarum/open-collective)
 - [FoF Github Sponsors](https://github.com/FriendsOfFlarum/github-sponsors)
 
+## Read-only mode
+
+From Flarum 2.1, scheduled tasks don't run while the forum is in [read-only mode](admin.md#read-only-mode), as most of them change something. The database queue worker still runs, and an extension can keep one of its own tasks running too.
+
 ## Ok, let's get this setup!
 
 Most (if not all) Linux distros either come with, or can have, cron installed. For example, on Debian and Ubuntu based systems, you can install `cron` like this:
