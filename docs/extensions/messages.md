@@ -96,7 +96,7 @@ Conversations they are already in carry on. Admins, and any group you grant **Me
 
 ## The Messages page
 
-Members open the Messages page from the **Messages** icon in the header, which counts the conversations with something unread, or from **Messages** in the forum's navigation. The page lists their conversations, with the open conversation beside the list on wider screens. A visitor who opens the page without being logged in is asked to log in, and is brought back to it afterwards.
+Members open the Messages page from the **Messages** icon in the header, which counts the conversations with something unread, or from **Messages** in the forum's navigation. The page lists their conversations, and opens none until the member chooses one, so nothing is marked read unseen. On wider screens the open conversation shows beside the list; on phones and tablets it takes the list's place, and the back button in the header returns to the list. The open conversation's name and participants head the page, with **Details** and, where they may, **Rename conversation**, **Add people** and **Leave conversation**. A visitor who opens the page without being logged in is asked to log in, and is brought back to it afterwards.
 
 Where participant avatars or group icons overlap, hover over one to bring it to the front and see it in full.
 

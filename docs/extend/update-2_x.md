@@ -184,6 +184,12 @@ class YourAccessToken extends AccessToken
   - `dialog-messages` gain `canLike`, `likesCount` and a `likes` relationship.
   - New endpoints `POST /api/dialog-messages/{id}/like` and `DELETE /api/dialog-messages/{id}/like`, which dispatch `Flarum\Messages\DialogMessage\Event\Liked` and `Unliked`.
   - The new alert-only notification type is `messageLiked`, with a `dialog-messages` subject.
+- **The conversation's header moved into the page's hero.** The Messages page shows the open conversation's avatar, title and controls in `MessagesPageHero`, and keeps its messages itself. `DialogSection` now only renders the stream:
+  - `DialogSection` requires a `state` attribute (the conversation's `MessageStreamState`) and takes an optional `near`. Its `onback` attribute is gone.
+  - `DialogSection.actionItems()`, `controlItems()`, `headerAvatar()`, `headerInfo()`, `recipientCannotReply()`, `membersChanged()`, `leave()`, `requestParams()` and `HEADER_AVATARS` are removed, and nothing calls them any more, so extending them silently does nothing. Extend `MessagesPageHero.actionItems()`, `controlItems()`, `avatar()`, `info()` and `recipientCannotReply()` instead; `MessagesPageHero.AVATARS` replaces `HEADER_AVATARS`, and `MessagesPage.messageRequestParams(dialog)` replaces `requestParams()`.
+  - `MessagesPageHero` takes `onchange` (called after the conversation is renamed or its members change) and `onleave` (called after the member leaves it).
+  - An override of `MessagesPage.hero()` now replaces the open conversation's title and controls too. To change only the page's banner, extend `MessagesPageHero` (for example its `contentItems()`, which are only used when no conversation is open) instead.
+  - On phones and tablets, the header's back button leads from a conversation to the list, through the `back` item of core's `Navigation.items()`. `/messages` no longer opens a conversation by itself.
 
 ### Extension Manager
 
