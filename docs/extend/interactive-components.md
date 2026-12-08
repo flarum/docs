@@ -203,6 +203,15 @@ The full list of public methods is documented in the API docs linked above.
 
 A composer body says when closing it would lose something with `app.composer.preventClosingWhen(callback, message)`. When `callback()` returns `true`, `close()` and `load()` ask with [`app.confirm()`](#confirmation-dialogs), showing `message`, before going ahead. `ComposerBody` does this for you through its `confirmExit` attribute. To ask yourself, for example before leaving a page, call `app.composer.confirmExit()`: it resolves `true` if the composer may close, asking first only when there is something to lose.
 
+Extensions can change when and how the composer asks by extending these `ComposerState` methods (for example with `override()` from `flarum/common/extend`):
+
+- `hasUnsavedChanges()`: whether closing would lose the user's content. By default, what the `preventClosingWhen()` callback returns. An extension that keeps the content elsewhere, such as in a saved draft, can return only what is still unsaved. `ComposerBody` also asks it before the browser leaves the page.
+- `needsExitConfirmation()`: whether to ask at all. By default, when the composer is visible and `hasUnsavedChanges()` is true. `close()`, `load()` and `confirmExit()` all check it.
+- `exitConfirmationMessage()`: what the dialog says. By default, the `preventClosingWhen()` message.
+- `confirmExit()`: asks the user and resolves whether the composer may close. Override it to ask something different or extra.
+
+`app.composer.isConfirmingExit()` is `true` while the dialog `confirmExit()` opened is waiting for an answer. Unlike the browser's `confirm()`, `app.confirm()` doesn't pause timers, so work running on a timer, such as autosaving, can check it to wait until the user has answered.
+
 Because the composer can be used for various different actions (starting a discussion, editing a post, replying to a discussion, etc.), its fields may vary depending as usage.
 This is done by splitting code for each usage into a subclass of `flarum/forum/components/ComposerBody`. This component class must be provided when loading a composer.
 
