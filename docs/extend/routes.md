@@ -336,6 +336,19 @@ import Link from 'flarum/common/components/Link';
 // that are conditionally internal or external.
 ```
 
+#### Is a link a forum page?
+
+Links you don't build yourself, such as ones an admin types into a setting, may point at a forum page or at something the frontend can't render: a file under `/assets`, the API, the admin panel, or a route that exists only on the server. `isForumRoute()` tells them apart, so you can route the first kind through Mithril and leave the rest to the browser:
+
+```js
+import isForumRoute from 'flarum/forum/utils/isForumRoute';
+
+isForumRoute('/d/123-hello'); // true
+isForumRoute('/assets/files/manual.pdf'); // false
+```
+
+It takes a path on the forum's own origin, base path included (a `URL`'s `pathname`), and ignores any query string or fragment. The forum's own base path is used unless you pass another as the second argument. Routes are read from `app.routes`, so extensions' routes count too: call it after the forum has booted. The default route's own address, such as `/all`, counts as the home page. Core's own handling of links in posts uses the same check.
+
 ## Content
 
 Whenever you visit a frontend route, the backend constructs a HTML document with the scaffolding necessary to boot up the frontend JavaScript application. You can easily modify this document to perform tasks like:
