@@ -28,7 +28,7 @@ A conversation is between two members, or a group of them. A member can start on
 
 A message to one member continues the conversation the two already have, rather than starting another. A message to two or more members, or to a [group](#sending-to-groups), starts a group conversation, a new one every time, so the same members can have several.
 
-Only the members of a conversation can see it: the members it was sent to, and the current members of any group it was sent to. That includes admins and moderators: they can't read conversations they aren't part of.
+Only the members of a conversation can see it: the members it was sent to, and the current members of any group it was sent to. That includes admins and moderators: they can't read conversations they aren't part of, not even when a message in one is [reported](#reporting-messages).
 
 In [read-only mode](../admin.md#read-only-mode), from Flarum 2.1, members can still read their conversations and mark them as read, but can't send, edit or delete messages, or rename or leave conversations.
 
@@ -158,6 +158,19 @@ Only groups with **Delete messages forever** can remove a message for good. Thos
 
 With the Likes extension enabled, members can like messages in their conversations, as they like posts, and see who liked each one. The same rules apply as for posts: a member needs **Like posts**, and can only like their own messages when Likes' **Users may like their own posts** setting is on. They can only like messages in conversations they can reply in, and can't like a deleted message or a notice. A like can always be taken back.
 
+## Reporting messages
+
+From Flarum 2.1, with the Flags extension enabled, members can report a message someone else sent them to moderators, with **Report** in the message's menu. They choose a reason, as when flagging a post: **Inappropriate**, **Spam** or **Other**, with details if they want. They can't report their own messages, notices, or messages that have been deleted.
+
+Whoever reads the report can't open the conversation. The report holds a copy of the message, as the member read it when they reported it, so editing or deleting it afterwards doesn't change what moderators see. The member can also choose **Share the messages around it**: the copy then holds up to 5 messages before the reported one and up to 5 after, leaving out notices and deleted messages. Nothing else of the conversation is shared.
+
+Reported messages appear under **Reported Messages** in the flags dropdown in the header, and on the flags page on phones, counted with flagged posts. Only admins, and groups you grant **View and dismiss reported messages**, see them: moderators of discussions don't, unless you grant it. Opening a report shows every report of that message, who made each, and the copy each member shared; choose whose copy to read when they differ. From there, those who can read reports can:
+
+- **Dismiss Reports**, which removes every report of the message;
+- **Suspend** its author, if they can suspend members.
+
+That is all a report lets them do: they can't edit or delete the message. A member who reports the same message again replaces their earlier report. Reports go when the message is deleted forever, or its author's account is deleted. A member's reports go with their account.
+
 ## Search
 
 Members can find text from their own conversations in the forum's search, where matches appear under **Messages**. Guests never see this section. A deleted message can only be found by its author.
@@ -201,15 +214,18 @@ Set these on the **Permissions** page of the admin panel:
 | **Delete messages forever** | Admins only | Removing deleted messages for good. |
 | **Send messages without throttling** | Admins only | Sending messages without [flood control](#flood-control). |
 | **View IP addresses of messages** | Admins only | Seeing the IP address each message was sent from. Messages records it for every message. |
+| **Report messages** | Members | Reporting messages sent to them to moderators, with Flags enabled. See [Reporting messages](#reporting-messages). |
+| **View and dismiss reported messages** | Admins only | Reading reported messages and dismissing their reports, with Flags enabled. It never opens the conversation. See [Reporting messages](#reporting-messages). |
 
 ## Working with other extensions
 
 | Extension | What it adds to Messages |
 | --- | --- |
-| [Realtime](realtime.md) | New messages appear in an open conversation as they are sent, for everyone in it, including the members of groups it was sent to, and edits, deletions, restored messages and likes show straight away; the header's count updates straight away, members see when the other person is typing, and [read receipts](#read-receipts) update as members read. |
+| [Realtime](realtime.md) | New messages appear in an open conversation as they are sent, for everyone in it, including the members of groups it was sent to, and edits, deletions, restored messages and likes show straight away; the header's count, and the count of [reported messages](#reporting-messages), update straight away; members see when the other person is typing, and [read receipts](#read-receipts) update as members read. |
 | Mentions | Members can mention other members and posts in their messages. |
 | Likes | Members can [like messages](#likes), and are alerted when someone likes theirs. |
+| Flags | Members can [report messages](#reporting-messages) to moderators, who read a copy of what was reported but never the conversation. |
 | [MCP](mcp.md) | AI assistants connected to the forum through MCP can list and read the member's conversations, send messages, mark conversations read, delete the member's own messages, and leave or rename group conversations, with the member's own permissions. |
 | [Statistics](statistics.md) | The **PM started** and **PM replies** statistics count conversations and the replies in them. |
-| [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, when a message is edited, deleted, restored or deleted forever, with whose it was, and each member and group added to or removed from a group conversation. It never records what a message says. |
-| [GDPR](gdpr.md) | A member's data export includes their messages. Erasing a member deletes their messages; anonymising them removes the IP addresses recorded with their messages and forgets how far they had read each conversation. Nobody, admins included, can message an anonymised member, in a new conversation or an existing one, and they aren't offered when choosing who to message. |
+| [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, when a message is edited, deleted, restored or deleted forever, with whose it was, each member and group added to or removed from a group conversation, and when a message is reported or its reports dismissed. It never records what a message says. |
+| [GDPR](gdpr.md) | A member's data export includes their messages. Erasing a member deletes their messages, and removes them from copies held by [reports](#reporting-messages); anonymising them removes the IP addresses recorded with their messages and forgets how far they had read each conversation. Nobody, admins included, can message an anonymised member, in a new conversation or an existing one, and they aren't offered when choosing who to message. |
