@@ -190,10 +190,32 @@ class AcmeFulltextFilter extends AbstractFulltextFilter
     public function search(SearchState $state, string $value): void
     {
         $state->getQuery()
-            ->where('acmes.name', 'like', "%$value%");
+            ->whereLike('acmes.name', '%'.addcslashes($value, '\\%_').'%');
     }
 }
 ```
+
+Use `whereLike()` rather than `where(..., 'like', ...)`: it ignores upper and lower case on every database, while PostgreSQL's `like` doesn't, and from Flarum 2.1 it does so for letters beyond ASCII on SQLite as well. `addcslashes()` escapes `\`, `%` and `_` so what was typed is matched literally; backslash is the escape character on every database. To sort by the same rule, for example names that start with the text first, compile a `whereLike()` instead of writing `LOWER(...) LIKE` by hand, which ignores case only for ASCII on SQLite:
+
+```php
+public function search(SearchState $state, string $value): void
+{
+    $value = addcslashes($value, '\\%_');
+
+    $state->getQuery()->whereLike('acmes.name', "%$value%");
+
+    $state->setDefaultSort(function (Builder $query) use ($value) {
+        $startsWith = $query->getQuery()->newQuery()->whereLike('acmes.name', "$value%");
+
+        $query->orderByRaw(
+            'CASE WHEN '.substr($query->getGrammar()->compileWheres($startsWith), 6).' THEN 0 ELSE 1 END',
+            $startsWith->getBindings()
+        );
+    });
+}
+```
+
+`compileWheres()` returns the clause with a leading `where `, which `substr()` removes.
 
 Then, you'll need to register this searcher via the search driver extender:
 
