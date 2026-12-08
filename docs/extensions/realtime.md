@@ -198,7 +198,7 @@ A member's live updates last only as long as the session they signed in with:
 
 - **Logging out** stops them in that browser.
 - **Revoking a session** from their **Settings** page stops them for that session only.
-- **Logging out everywhere**, **logging out of all other sessions**, **changing their password**, or their account being **deleted** stops them on every device. Sessions that are still valid reconnect by themselves straight away.
+- **Logging out everywhere**, **logging out of all other sessions**, **changing their password**, being [suspended](suspend.md#what-a-suspension-does), or their account being **deleted** stops them on every device. Sessions that are still valid reconnect by themselves straight away.
 - A session that **expires**, or one removed some other way (by an extension or straight from the database), stops receiving updates within 30 seconds.
 - An integration connected with an [API key](../rest-api.md#api-keys) stops receiving updates when the key is deleted.
 

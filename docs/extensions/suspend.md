@@ -14,6 +14,8 @@ While a member is suspended, they are treated as if they belong to the **Guest**
 
 In practice, this means they can still log in and read whatever guests can read, but they cannot start discussions, reply, like or do anything else that guests cannot. If you have given guests extra permissions, suspended members get those too.
 
+Suspending a member also logs them out on every device, and with [Realtime](realtime.md) enabled, closes their live connections. They can log in again. [Developer tokens](../rest-api.md#access-tokens) they created are kept, with guest permissions until the suspension ends. Changing a suspension that is still running doesn't log them out again.
+
 With [Messages](messages.md) enabled, they can't send private messages, and other members can't message them. Admins, and groups with [Message users without messaging permission](messages.md#members-who-cant-reply), still can, and the suspended member can reply in that conversation.
 
 Their groups are not removed, so everything comes back as it was when the suspension ends.
@@ -42,7 +44,7 @@ A limited suspension ends by itself when the time is up, without any action from
 
 When they are suspended, the member gets a notification and an email. The email includes the display message, or says that no reason was given.
 
-If you set a display message, the member also sees it in a dialog when they next open the forum, along with when the suspension ends. They see it once per suspension.
+If you set a display message, the member also sees it in a dialog when they next log in, along with when the suspension ends. They see it once per suspension.
 
 While suspended, they have a **Suspended** badge. Only they and users who can suspend members can see it.
 
