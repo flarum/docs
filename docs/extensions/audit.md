@@ -153,7 +153,7 @@ To delete only older entries while keeping recent ones, use the `--before` optio
 php flarum audit:clear --before="-1 year"
 ```
 
-Deleting entries with `--before` is itself logged as `audit_log_cleared`. Add `--force` to skip the confirmation prompt. Run `php flarum audit:clear --help` for all options.
+On a forum that sees many failed logins, running this on a schedule keeps the log from growing without limit. Deleting entries with `--before` is itself logged as `audit_log_cleared`. Add `--force` to skip the confirmation prompt. Run `php flarum audit:clear --help` for all options.
 
 ## Logged actions
 
@@ -212,6 +212,7 @@ Some actions are deliberately not logged to avoid duplicates:
 - `user.logged_in_with_provider` — a user logged in via social login (payload: provider, identifier).
 - `user.logged_out` — a user logged out.
 - `user.logged_out_everywhere` — a user logged out everywhere from their Security page (Global Logout), ending every session.
+- `user.login_failed` — a login was refused because the username, email or password was wrong (payload: whether an account matched; the matched user is recorded, the username or email typed never is, since it may be a mistyped password). Logged as a guest with the requester's IP, so repeated failures from one address, or against one account, show a password-guessing attempt. Logins refused for too many failed attempts are not logged again.
 - `user.password_changed` — a user password was changed.
 - `user.password_change_requested` — a password reset token was issued for a user.
 - `user.password_reset_attempted` — a password reset was requested via `/forgot` (payload: whether an account matched; the email is stored only when no account matched, otherwise each matched user is recorded). Captured at the HTTP layer, so it retains the requester's IP and records attempts for unknown emails.
