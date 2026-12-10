@@ -89,6 +89,10 @@ Add this `audit` block inside the `config` section of your `composer.json`, then
 
 Keep any settings you already have in `config`, such as `allow-plugins`; only add the `audit` block. If you already added an older version of this block with only the `league/flysystem` entry, replace it with this one.
 
+`config` sits at the top level of `composer.json`, next to `require`, not inside it. Entries in a section are separated by commas, with no comma after the last one, so the comma after the `audit` block's closing brace is needed only when other settings follow it, as `preferred-install` does above. Run `composer validate` after editing: it reports a misplaced comma before you run the update.
+
+Don't set `block-insecure` to `false` instead. That stops Composer blocking every package with an advisory, not only the ones listed here, and it does not fix version conflicts either.
+
 If your `composer.json` already has a `policy` → `advisories` section, Composer ignores the `audit` block entirely: put the same entries under `policy` → `advisories` → `ignore-id` instead.
 
 Only ignore the advisories listed here. Any other advisory Composer reports should be fixed by updating the package, or the extension that requires it.
