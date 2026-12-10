@@ -56,6 +56,51 @@ Here we'll go through several common types of issues while trying to update Flar
 
 ---
 
+#### Blocked by security advisories
+
+If the output contains:
+
+```
+but these were not loaded, because they are affected by security advisories
+```
+
+Composer 2.9 and later refuse to install packages that have a published security advisory. Flarum 1.x is built on libraries whose old release lines will not get fixed releases: `league/flysystem` 1.x and `nesbot/carbon` 2.x on every PHP version, plus `laminas/laminas-diactoros` on PHP 7 and `league/commonmark` on PHP 7.3. Flarum 1.x does not use the affected code in a way that can be exploited, so ignoring these advisories is safe and is the recommended fix.
+
+Add this `audit` block inside the `config` section of your `composer.json`, then run the update command again:
+
+```json
+"config": {
+    "audit": {
+        "ignore": {
+            "GHSA-cxf4-7mrp-vvpr": "league/flysystem 1.x has no fixed release. Flarum 1 only passes paths it generates itself.",
+            "GHSA-2v85-79j8-g549": "nesbot/carbon 2.x has no fixed release. Flarum 1 does not call isoFormat() or translatedFormat().",
+            "GHSA-5m4p-gmwq-gpww": "nesbot/carbon 2.x has no fixed release. Flarum 1 does not call CarbonInterval::fromString().",
+            "GHSA-xv3h-4844-9h36": "PHP 7 only: no fixed laminas/laminas-diactoros release supports PHP 7. Flarum 1 only sets fixed header names.",
+            "GHSA-97jj-33gv-5xf9": "PHP 7.3 only: no fixed league/commonmark release supports PHP 7.3. Flarum 1 does not use league/commonmark.",
+            "GHSA-j8pm-gj4c-rq4x": "PHP 7.3 only: no fixed league/commonmark release supports PHP 7.3. Flarum 1 does not use league/commonmark.",
+            "GHSA-2q4p-g7hv-5rgv": "PHP 7.3 only: no fixed league/commonmark release supports PHP 7.3. Flarum 1 does not use league/commonmark.",
+            "GHSA-c2pc-g5qf-rfrf": "PHP 7.3 only: no fixed league/commonmark release supports PHP 7.3. Flarum 1 does not use league/commonmark."
+        }
+    },
+    "preferred-install": "dist",
+    "sort-packages": true
+}
+```
+
+Keep any settings you already have in `config`, such as `allow-plugins`; only add the `audit` block. If you already added an older version of this block with only the `league/flysystem` entry, replace it with this one.
+
+If your `composer.json` already has a `policy` → `advisories` section, Composer ignores the `audit` block entirely: put the same entries under `policy` → `advisories` → `ignore-id` instead.
+
+Only ignore the advisories listed here. Any other advisory Composer reports should be fixed by updating the package, or the extension that requires it.
+
+:::danger
+
+**If you are on PHP 7.3, 7.4, 8.0 or 8.1, move to PHP 8.3 or later.** These versions are end of life and get no security fixes, from PHP or from the libraries above. Ignoring these advisories keeps updates working while you move; it is not a reason to stay. See [Server Requirements](install.md#server-requirements).
+
+:::
+
+---
+
 If the output is short and contains:
 
 ```

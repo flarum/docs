@@ -33,26 +33,16 @@ php flarum cache:clear
 
 :::warning Composer may refuse to run this
 
-Flarum 1.x requires `league/flysystem` 1.x, which has security advisories and no patched 1.x release, so current Composer versions block it and the update fails before it starts:
+Flarum 1.x requires `league/flysystem` 1.x and `nesbot/carbon` 2.x, which have security advisories and no fixed release in those lines, so current Composer versions block them and the update fails before it starts:
 
 ```
 flarum/core[...] require league/flysystem ^1.0.11 -> found league/flysystem[1.0.11, ..., 1.1.10]
 but these were not loaded, because they are affected by security advisories
 ```
 
-Ignoring that advisory is the recommended approach for Flarum 1.8. Add this to your `composer.json`, then run the command again:
+Flarum 1.x does not use the affected code in an exploitable way, so ignoring these advisories is the recommended approach for Flarum 1.8. Add the `audit` block from [Blocked by security advisories](/1.x/update#blocked-by-security-advisories) to your `composer.json`, then run the command again. If you added the older block with only the `league/flysystem` entry, replace it: it no longer covers everything.
 
-```json
-"config": {
-    "audit": {
-        "ignore": {
-            "GHSA-cxf4-7mrp-vvpr": "league/flysystem 1.x (required by flarum/core 1.x) has no patched release"
-        }
-    }
-}
-```
-
-This only affects the 1.x line. Flarum 2.0 uses Flysystem 3.x and needs no such entry, so you can drop it once you are upgraded.
+This only affects the 1.x line. Flarum 2.0 uses Flysystem 3.x and Carbon 3.x and needs no such entry, so you can remove it once you have upgraded.
 
 :::
 
