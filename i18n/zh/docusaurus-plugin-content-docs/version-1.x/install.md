@@ -15,6 +15,14 @@ Feel free to give Flarum a spin on one of our [demonstration forums](https://dis
 - **MySQL 5.6+** 或 **MariaDB 10.0.5+**
 - **SSH (命令行) 访问权限**来运行潜在必要的软件维护命令和 Composer (如果您打算使用命令行来安装和管理 Flarum 扩展)
 
+:::danger Do not run Flarum on an end-of-life PHP version
+
+**We strongly recommend against running Flarum on PHP 7.3, 7.4, 8.0 or 8.1.** These versions no longer receive security fixes from the PHP project, and some of the libraries Flarum uses no longer release fixes for them either. Flarum 1.x still installs on them, but only so that existing forums can keep updating while they move to a supported PHP version.
+
+**Use PHP 8.3 or later.** PHP 8.2 reaches end of life on 31 December 2026. Check the current status on [php.net](https://www.php.net/supported-versions.php).
+
+:::
+
 ## Caddy 的配置很简单。 您需要将下方代码中的 URL 替换为自己的 URL，并将 path 替换为自己的 `public` 文件夹路径。 如果您使用的是其他版本的 PHP，您还需要修改 `fastcgi` 路径，使其指向正确的 PHP 安装 Socket 或 URL 。
 
 Flarum 1.x runs on PHP up to and including 8.5, but it is built on an older framework stack. On modern PHP, some of its dependencies emit deprecation notices. This is expected and does not affect how Flarum works.
@@ -79,6 +87,24 @@ Flarum 使用 [Composer](https://getcomposer.org) 来管理其依赖包和扩展
 ```bash
 composer create-project flarum/flarum:^1.8.0 .
 ```
+
+:::info Security advisories
+
+Composer 2.9 and later block packages that have published security advisories, and some of the libraries Flarum 1.x is built on have advisories with no fixed release for 1.x. Flarum 1.x does not use the affected code in an exploitable way, and `flarum/flarum` 1.8.22 and later tell Composer to ignore exactly those advisories, so a new install works as is. If Composer still stops with "affected by security advisories", see [Blocked by security advisories](update.md#blocked-by-security-advisories).
+
+:::
+
+:::warning PHP 7.3 and 7.4
+
+**PHP 7 is end of life and we do not recommend it** (see [Server Requirements](#server-requirements)). If you have no choice for now, note that the `flarum/gdpr` extension included in new installs needs PHP 8, so install without it:
+
+```bash
+composer create-project flarum/flarum:^1.8.0 . --no-install
+composer remove flarum/gdpr --no-update
+composer install
+```
+
+:::
 
 您可以在命令执行期间配置您的 Web 服务器。您可以在命令执行期间配置您的 Web 服务器。 请确保网站根目录（Webroot）设置为 `/<Flarum 路径>/public`，并按照下面的说明设置 [URL 重写](#url-rewriting)。
 
