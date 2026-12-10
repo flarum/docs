@@ -350,14 +350,16 @@ A client can use an `https://` URL as its client ID instead of registering. This
 The URL must:
 
 - have a path other than `/`;
+- have no `.` or `..` path segments, also when written as `%2e`;
 - have no fragment or credentials;
+- contain only visible ASCII characters, and no `\`;
 - be at most 255 characters.
 
 The document must:
 
 - be served as `application/json`, with status `200`;
 - be at most 64 KiB;
-- be reachable within 5 seconds, in at most 5 redirects;
+- be reachable within 5 seconds, in at most 5 redirects, each to the client ID's own origin (scheme, host and port);
 - be on a public IP address. Loopback is also allowed while the forum is in debug mode.
 
 It must contain:
