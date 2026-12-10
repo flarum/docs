@@ -33,26 +33,16 @@ php flarum cache:clear
 
 :::warning Composer may refuse to run this
 
-Flarum 1.x requires `league/flysystem` 1.x, which has security advisories and no patched 1.x release, so current Composer versions block it and the update fails before it starts:
+Flarum 1.x requires `league/flysystem` 1.x and `nesbot/carbon` 2.x, which have security advisories and no fixed release in those lines, so current Composer versions block them and the update fails before it starts:
 
 ```
 flarum/core[...] require league/flysystem ^1.0.11 -> found league/flysystem[1.0.11, ..., 1.1.10]
 but these were not loaded, because they are affected by security advisories
 ```
 
-Ignoring that advisory is the recommended approach for Flarum 1.8. Add this to your `composer.json`, then run the command again:
+Flarum 1.x does not use the affected code in an exploitable way, so ignoring these advisories is the recommended approach for Flarum 1.8. Add the `audit` block from [Blocked by security advisories](/1.x/update#blocked-by-security-advisories) to your `composer.json`, then run the command again. If you added the older block with only the `league/flysystem` entry, replace it: it no longer covers everything.
 
-```json
-"config": {
-    "audit": {
-        "ignore": {
-            "GHSA-cxf4-7mrp-vvpr": "league/flysystem 1.x (required by flarum/core 1.x) has no patched release"
-        }
-    }
-}
-```
-
-This only affects the 1.x line. Flarum 2.0 uses Flysystem 3.x and needs no such entry, so you can drop it once you are upgraded.
+This only affects the 1.x line, and only this step. It does not help with the upgrade to 2.0: if that fails, the cause is something else, so see [Troubleshooting](#troubleshooting). Flarum 2.0 uses Flysystem 3.x and Carbon 3.x and needs no such entry, so you can remove it once you have upgraded.
 
 :::
 
@@ -92,6 +82,51 @@ Then, at the top level of `composer.json` (not inside `require`), allow beta rel
 ```
 
 Flarum 2.0 itself is stable, but many extensions have so far only tagged beta releases for 2.0. If `minimum-stability` is `stable`, Composer can't install those, and the upgrade fails. `prefer-stable` keeps everything else on stable releases: Composer only chooses a beta when a package has no stable release that fits. As extensions tag stable releases, Composer moves to them on your next update. Once all of yours have, you can set `minimum-stability` back to `stable`.
+
+Finally, check the rest of `require` for packages that aren't Flarum extensions. These are usually libraries you added yourself to make an extension work, and a version picked for Flarum 1 blocks the upgrade. The most common one is the Amazon S3 adapter for file uploads: Flarum 2.0 uses Flysystem 3, so it needs version 3 of the adapter.
+
+```json
+// remove-next-line
+"league/flysystem-aws-s3-v3": "1.*",
+// insert-next-line
+"league/flysystem-aws-s3-v3": "^3.0",
+```
+
+For other libraries, check the extension's documentation for the version to use with Flarum 2.0.
+
+Put together, the `require` section and the lines after it look something like this. Every entry but the last in a section ends with a comma:
+
+```json
+"require": {
+    "flarum/core": "^2.0",
+    "flarum/extension-manager": "*",
+    "flarum/lang-english": "*",
+    "flarum/mentions": "*",
+    "flarum/tags": "*",
+    "league/flysystem-aws-s3-v3": "^3.0"
+},
+"config": {
+    "preferred-install": "dist",
+    "sort-packages": true
+},
+"minimum-stability": "beta",
+"prefer-stable": true
+```
+
+:::tip Not comfortable editing JSON?
+
+Composer can make these changes for you and keeps the file valid. Run the `require` line once for each package you need to change:
+
+```
+composer require flarum/core:"^2.0" --no-update
+composer require league/flysystem-aws-s3-v3:"^3.0" --no-update
+composer config minimum-stability beta
+composer config prefer-stable true
+```
+
+If you edit the file by hand, run `composer validate` afterwards. It points out a missing or extra comma before you start the upgrade.
+
+:::
 
 **5. Update your `config.php` if using MariaDB.**
 Flarum 2.0 distinguishes between MySQL and MariaDB. If your forum runs on MariaDB, you must change the `driver` value in `config.php` to `mariadb`. Leaving it as `mysql` will cause compatibility errors once you are on 2.0.
@@ -171,7 +206,22 @@ some/extension                    1.2.3           requires          flarum/core 
 
 This means one or more extensions don't yet have a v2-compatible release that Composer is allowed to install. If an extension has tagged a 2.0 beta, check that `minimum-stability` is `beta` and `prefer-stable` is `true` (step 4). If it has no 2.0 release at all, remove it and try again.
 
+- Lines starting with `flarum/flarum`, or `Root composer.json requires` in Composer's error, point to your own `composer.json`. If they name a package that isn't an extension, change its version there (step 4).
 - Make sure you're running `composer update` with all the flags shown above.
+
+### Only one version of `league/flysystem` can be installed
+
+If Composer's error contains lines like these:
+
+```
+- Root composer.json requires league/flysystem-aws-s3-v3 1.* -> satisfiable by league/flysystem-aws-s3-v3[1.0.0, ..., 1.0.30].
+...
+- You can only install one version of a package, so only one of these can be installed: league/flysystem[1.0.0, ..., 1.1.10, 3.0.0, ..., 3.36.0].
+```
+
+your `composer.json` still requires version 1 of the S3 adapter, which needs Flysystem 1, while Flarum 2.0 needs Flysystem 3. Change `league/flysystem-aws-s3-v3` to `^3.0` (step 4) and run the upgrade again.
+
+Ignoring security advisories, or setting `block-insecure` to `false`, does not help with this error: it is a version conflict, not an advisory.
 
 If you're still stuck, reach out on our [Support forum](https://discuss.flarum.org/t/support) and include the output of `php flarum info` and `composer why-not flarum/core 2.0.0`.
 
