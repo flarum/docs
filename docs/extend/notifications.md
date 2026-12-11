@@ -347,6 +347,38 @@ app.initializers.add('flarum-likes', () => {
 ```
 Simply add the name of your notification (from the blueprint), an icon you want to show, and a description of the notification and you are all set!
 
+### Grouping Notifications
+
+The notification list groups notifications by the discussion they're about, with the discussion's title as the group's header. Flarum finds the discussion from the notification's subject: the subject itself if it is a discussion, or else its `discussion()` relationship, as for a post. Notifications that aren't about a discussion are listed together under the forum's title.
+
+If your notifications aren't about a discussion, you can give them a group of their own with the `Notification` extender's `group()` method, in your forum `extend.js`:
+
+```js
+import Extend from 'flarum/common/extenders';
+import app from 'flarum/forum/app';
+
+import BadgeAwardedNotification from './components/BadgeAwardedNotification';
+
+export default [
+  new Extend.Notification()
+    .add('badgeAwarded', BadgeAwardedNotification)
+    .group('badgeAwarded', (notification) => ({
+      key: 'acme-badges:awards',
+      label: app.translator.trans('acme-badges.forum.notifications.group_label'),
+      href: app.route('user.badges', { username: app.session.user.slug() }),
+    })),
+];
+```
+
+The function is called with each notification of that type when the list is drawn, and returns its group:
+
+* `key`: notifications whose groups have the same key are listed together, even when they are of different types. As with discussions, this applies within each page of notifications the list loads. Prefix the key with your extension's ID (`acme-badges:awards`), unless you mean to share a group with another extension.
+* `label`: the group's header, as text or as a component.
+* `href` (optional): where the header links to: a forum path from `app.route()`, or a full URL to leave the forum. Without it, the header isn't a link.
+* `badges` (optional): badges shown before the label.
+
+Return `null` to list a notification with its discussion as usual, for example when only some of your notifications need a group of their own.
+
 ## Sending Notifications
 
 *Data doesn't just appear in the database magically*
