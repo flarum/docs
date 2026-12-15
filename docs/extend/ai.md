@@ -140,6 +140,16 @@ $response = $this->ai->feature('acme-search.embeddings')
 
 Prefer `prompt()`, `stream()` and `queue()` for agents.
 
+### When a tool fails
+
+A tool that throws doesn't end the call. The error is logged, unless it's one Flarum expects, such as a missing permission. Its message is then sent to the AI provider, so the model can carry on without the tool.
+
+:::warning
+
+An error's message can contain things that shouldn't leave the forum, such as SQL or file paths, and the model may repeat it in its reply. Catch errors in your tool's `handle()` method, and return a message that's safe to send.
+
+:::
+
 ### Before calling: `available()`
 
 `available()` says whether a call could be made now: the feature is on, it has a connection, and whoever it's for has its permission. Use it to decide whether to offer the feature at all:
