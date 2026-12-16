@@ -60,7 +60,7 @@ return (new Flarum\Extend\LanguagePack())
     ->direction('rtl');
 ```
 
-While the language is in use, Flarum sets `dir="rtl"` on the `<html>` element of the forum and admin pages, and of the HTML emails it sends in that language. The browser then lays out text right to left, and so does any styling written with CSS logical properties, such as `margin-inline-start` instead of `margin-left`.
+While the language is in use, Flarum sets `dir="rtl"` on the `<html>` element of the forum and admin pages, of standalone pages such as error, log out and password reset pages, and of the HTML emails it sends in that language. The browser then lays out text right to left, and so does any styling written with CSS logical properties, such as `margin-inline-start` instead of `margin-left`.
 
 Only `ltr` and `rtl` are accepted. Any other value throws an exception when the forum boots.
 
