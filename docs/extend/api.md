@@ -663,11 +663,13 @@ public function fields(): array
 
 ### Requirability
 
-By default, a field is not required unless you specify it to be so. You can use the methods `required`, `requiredOnCreate`, `requiredWith`, `requiredWithout`, `requiredOnCreateWith`, `requiredOnUpdateWith`, `requiredOnCreateWithout`, `requiredOnUpdateWithout`.
+By default, a field is not required unless you specify it to be so. You can use the methods `required`, `requiredOnCreate`, `requiredOnUpdate`, `requiredWith`, `requiredWithout`, `requiredOnCreateWith`, `requiredOnUpdateWith`, `requiredOnCreateWithout`, `requiredOnUpdateWithout`.
 
 :::caution
 
 You will normally only want to only require fields on creation so that fields can be updated in isolation of other attributes. So we recommend using `requiredOnCreate` methods by default unless the need for otherwise arises.
+
+Fields that are required on update must be sent in every update request, including those that only change other fields.
 
 :::
 
