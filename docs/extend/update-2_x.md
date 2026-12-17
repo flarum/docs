@@ -152,6 +152,7 @@ class YourAccessToken extends AccessToken
 * **Stricter API parameters.** The API now answers 400 for a malformed `include`, `page` or `filter[q]`, for page parameters it can't honour, and for a filter on a resource that has no searcher, and a user or discussion ID that isn't a valid number finds nothing. Clients that sent such requests and relied on them being ignored must fix them. See [Pagination](api.md#pagination).
 * **Framing.** Forum and admin responses now send `Content-Security-Policy: frame-ancestors 'self'`, configurable with `headers.frameAncestors` in `config.php`. A route your extension wants other sites to frame needs the new `FrameAncestors` extender. See [Letting Other Sites Frame a Route](routes.md#letting-other-sites-frame-a-route).
 * **Formatter.** The formatter cache is rebuilt whenever any extension is enabled or disabled.
+* **Posts in emails.** If your extension's emails include a post, use `$post->formatContentFor($user)` in the HTML view and `$post->getContentFor($user)` in the plain text view, so recipients see the mentions and discussion titles they have access to, and no others. `formatContent()` without a request still renders as a guest. `unparse` callbacks of the `Formatter` extender now also receive the viewer. See [Showing a post in an email](notifications.md#showing-a-post-in-an-email).
 
 ### Posts and Responses
 

@@ -194,6 +194,22 @@ core:
 
 A type without a name is left out of the footer. Your views receive the name as `$typeName` (`null` when there is none), beside the type key as `$type`.
 
+##### Showing a post in an email
+
+A post can mention groups, tags and discussions that only some members can see. From Flarum 2.1, posts and private messages have two methods that show their content as a given user sees it. Your views receive the recipient as `$user`:
+
+```php
+{{-- In the HTML view --}}
+{!! $blueprint->post->formatContentFor($user) !!}
+
+{{-- In the plain text view --}}
+{!! $blueprint->post->getContentFor($user) !!}
+```
+
+Don't use `formatContent()` or `content` for this. Without a request, `formatContent()` renders the post as a guest, so recipients don't see the names of hidden groups or restricted tags they have access to. `content` is the source the author wrote, whoever is reading it.
+
+A model of your own has both methods if it uses the `Flarum\Formatter\HasFormattedContent` trait.
+
 ### Notification Drivers
 
 In addition to registering notification types, we can also add new drivers alongside the default `alert` and `email`.

@@ -10,6 +10,7 @@ You can configure the TextFormatter `Configurator` instance, as well as run cust
 
 ```php
 use Flarum\Extend;
+use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use s9e\TextFormatter\Configurator;
 use s9e\TextFormatter\Parser;
@@ -33,6 +34,16 @@ return [
         // provide the username and display name of the user being mentioned.
         // Make sure that the last $request argument is nullable (or omitted entirely).
         ->render(function (Renderer $renderer, $context, $xml, Request $request = null) {
+            // custom logic here
+            return $newXml;
+        })
+        // Modify the XML before it is turned back into the text the user wrote.
+        // This callback should return the new XML.
+        // From Flarum 2.1, $viewer is the user the text will be shown to, such as
+        // the recipient of a plain text email, so you can leave out what they can't
+        // see. It is null when the text is going to be edited: leave it complete.
+        // Make sure that the last $viewer argument is nullable (or omitted entirely).
+        ->unparse(function ($context, $xml, ?User $viewer = null) {
             // custom logic here
             return $newXml;
         })
