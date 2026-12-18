@@ -14,7 +14,7 @@ Once it is running:
 - Notifications arrive without a refresh, including likes, replies and flags.
 - New posts appear in a discussion people are already reading.
 - A typing indicator shows how many people are currently writing a reply.
-- From Flarum 2.1, what members do in one tab or on one device shows up in their other open tabs and devices too: their replies and new discussions, reading a discussion, marking discussions read, and reading or clearing notifications. That includes what they do through the API or [MCP](mcp.md).
+- From Flarum 2.1, members see their own replies, new discussions and notification changes in their other open tabs and devices, including actions through the API or [MCP](mcp.md). This also syncs when they read a single discussion or mark the whole forum read. If they use **Mark all as read** on a filtered list, such as a tag page, the other tabs show those discussions as read once the list reloads.
 
 Guests get these updates as well as members.
 

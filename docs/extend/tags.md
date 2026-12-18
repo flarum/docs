@@ -110,12 +110,12 @@ For an ability on a discussion, such as `$actor->can('doThing', $discussion)`, T
 - If every restricted tag grants it, the result is an **allow**, even without the global permission.
 - Unrestricted tags leave the decision to the global permission.
 
-Querying discussions by ability gives the same answer, through a visibility scope that Tags registers for every ability. `Discussion::whereVisibleTo($actor, 'doThing')` returns:
+Tags also scopes queries by ability. `Discussion::whereVisibleTo($actor, 'doThing')` returns:
 
 - with `discussion.doThing` globally: every discussion whose restricted tags all grant it, untagged discussions included;
 - without it: discussions with at least one restricted tag, all of which grant it. Their unrestricted tags are ignored, and untagged discussions are left out.
 
-The scope also needs the ability on a restricted tag's parent, when the parent is restricted too.
+The scope also requires the ability on a restricted tag's parent when the parent is restricted too. The policy checks the tags directly attached to the discussion. If only the restricted child is attached and the restricted parent lacks the grant, the policy can allow the action while the query excludes the discussion.
 
 `view` is stricter: a discussion is only visible when the actor can see **all** of its tags, so an unrestricted tag hides it from someone without the global `viewForum`. Abilities starting with `view`, other than `view` itself, are not scoped by Tags.
 

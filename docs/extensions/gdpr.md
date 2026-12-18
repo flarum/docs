@@ -106,7 +106,9 @@ Processing a request asks for an optional comment, then offers a button for each
 
 ### Automatic processing
 
-Confirmed requests that are still waiting 30 days after confirmation are processed by the daily `gdpr:process-erase-requests` task with the [default action](#settings). These are recorded as processed by the system rather than by a person.
+The daily `gdpr:process-erase-requests` task queues confirmed requests that are still waiting 30 days after confirmation. It uses the [default action](#settings) and records the system as the processor. If a moderator already chose an action and that action is still enabled, the task keeps their choice and records them as the processor. If that action has since been disabled, the task uses the default action and records the system as the processor.
+
+The same task also requeues erasures that have been processing for at least six hours. It makes up to three attempts to requeue each stuck erasure.
 
 ### Anonymization
 
@@ -163,7 +165,7 @@ These run daily through the [scheduler](../scheduler.md). You can also run them 
 
 | Command | Description |
 | --- | --- |
-| `php flarum gdpr:process-erase-requests` | Processes confirmed requests older than 30 days with the default action. |
+| `php flarum gdpr:process-erase-requests` | Processes [confirmed requests due for erasure](#automatic-processing) and requeues stuck erasures. |
 | `php flarum gdpr:destroy-exports` | Deletes export archives that have been downloaded or have expired. |
 | `php flarum gdpr:clear-confirmation-ips` | Clears the IP address recorded when a request was confirmed, 90 days after confirmation. |
 

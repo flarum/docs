@@ -86,6 +86,8 @@ Set the version string of all extensions (including bundled ones like `flarum/ta
 "flarum/mentions": "*",
 ```
 
+If you use FoF PWA, set `fof/pwa` to `^2.1` in `require` before running the upgrade. Older versions conflict with Flarum 2.1. Wait for a compatible FoF PWA release to be available to Composer before updating.
+
 Then, at the top level of `composer.json` (not inside `require`), allow beta releases while preferring stable ones:
 
 ```json
@@ -152,6 +154,8 @@ Run this update from the command line, not with the extension manager or the "Up
 
 If you tested a 2.1 beta, first run `composer config prefer-stable true`, so Composer picks stable releases wherever one exists. Once every extension you use has a stable release, you can also set `composer config minimum-stability stable`.
 
+**Using FoF PWA?** Flarum 2.1 includes [opening the forum as an app](admin.md#open-as-an-app), and older versions of FoF PWA conflict with it. Once a compatible FoF PWA 2.1 release is available, run `composer require fof/pwa:"^2.1" --no-update` from your forum's root folder before the commands below. Composer can then update both packages together.
+
 From your forum's root folder, run:
 
 ```
@@ -167,7 +171,6 @@ Then restart your PHP process and opcache if applicable. If you run [Realtime](e
 ### After updating to 2.1
 
 - **Is your forum shown in a frame on another site?** From 2.1, only the forum itself may show its pages in a frame. Add the sites that frame it to `frameAncestors` in `config.php`, or the frame stays empty. See [Framing the forum](config.md#framing-the-forum).
-- **Using FoF PWA?** Update it to its 2.1 release at the same time. Flarum now includes [opening the forum as an app](admin.md#open-as-an-app) itself, and older versions of FoF PWA conflict with it.
 - **New bundled extensions.** [MCP](extensions/mcp.md), [OAuth Provider](extensions/oauth-provider.md) and [AI](extensions/ai.md) aren't installed by the update. Add the ones you want with `composer require flarum/mcp flarum/oauth-provider flarum/ai`, then enable them in the admin dashboard. MCP needs OAuth Provider, so installing MCP brings it along.
 - **PHP.** Flarum 2.1 supports PHP 8.3 to 8.6. Flarum 2.2 will need PHP 8.4 or newer.
 

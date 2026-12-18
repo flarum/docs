@@ -37,7 +37,7 @@ Composer ships with the extension manager, so your host doesn't need it installe
 
 ## Finding Extensions
 
-Flarum has a wide ecosystem of extensions, most of which are open source and free. The **Find extensions** tab of the extension manager lists every Flarum extension published on [Packagist](https://packagist.org), most widely used first, and lets you search them or narrow them down to themes, languages or widgets. Alternatively, you can visit the [Extensions](https://discuss.flarum.org/t/extensions) tag on Flarum's community forums.
+Flarum has a wide ecosystem of extensions, most of which are open source and free. On the extension manager's **Find extensions** tab, you can browse Flarum extensions from [Packagist](https://packagist.org), narrow the list to themes, languages or widgets, or enter a search term. Browsing hides abandoned extensions. Searching can show them, with their replacement when one is known. You can also visit the [Extensions](https://discuss.flarum.org/t/extensions) tag on Flarum's community forums.
 
 Each result says whether it has a release for the Flarum version your forum runs, before you install anything:
 
