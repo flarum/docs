@@ -79,11 +79,11 @@ HTTP/1.1 200 OK
 }
 ```
 
-At the moment, 3 token types exist, although only 2 types can be created via the REST API.
+Flarum has three token types of its own, and extensions can add more.
 
 - `session` tokens expire after 1h of inactivity. This is the default token type.
 - `session_remember` tokens expire after 5 years of inactivity. They can be obtained by specifying `remember=1` in the request attributes.
-- `developer` tokens never expire. They can only be created manually in the database at the moment.
+- `developer` tokens never expire. Members whose group has the **Create access token** permission can create them on their **Security** page, or with `POST /api/access-tokens` and a `title` attribute. `GET /api/access-tokens` lists the user's tokens.
 
 **Logging out deletes only the access token used by that session.** A global logout (`POST /logout` with `?global=1`), and changing the user's password, delete *all* of the user's access tokens — including `developer` tokens.
 
