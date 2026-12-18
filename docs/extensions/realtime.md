@@ -153,7 +153,7 @@ The three groups are worth keeping straight: `server-*` is what the daemon binds
 
 :::tip Setting the secret yourself
 
-`app-secret` is a random value that Flarum generates once and keeps in the `flarum-realtime.app-secret` setting, so every server behind the forum shares it. Before Flarum 2.1 (and 2.0.3), it was derived from your database password, which anyone who learned that password could work out. Set `app-secret` in `config.php` only if you want to manage it yourself, for example to rotate it: use a long random value, and restart the daemon after changing it.
+`app-secret` is a random value that Flarum generates once and keeps in the `flarum-realtime.app-secret` setting, so every server behind the forum shares it. Before flarum/realtime 2.0.3, it was derived from your database password, which anyone who learned that password could work out. Set `app-secret` in `config.php` only if you want to manage it yourself, for example to rotate it: use a long random value, and restart the daemon after changing it.
 
 :::
 
