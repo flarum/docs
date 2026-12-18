@@ -122,7 +122,7 @@ The last line is what makes it survive a reboot.
 
 ## Configuration
 
-Realtime works with no configuration at all: it derives its settings from your forum's own URL and database credentials. Override any of them by adding a `websocket` block to [`config.php`](../config.md):
+Realtime works with no configuration at all: it derives its settings from your forum's own URL, and generates its own secret. Override any of them by adding a `websocket` block to [`config.php`](../config.md):
 
 ```php
 return [
@@ -147,15 +147,17 @@ return [
 | `max-connections` | `1000` | Maximum concurrent connections. Lower it if the daemon is straining the server. |
 | `max-channels-per-connection` | `100` | Most channels a single connection may subscribe to. A real client needs only a handful, so this is a safety limit against a misbehaving or malicious client; raise it only if a legitimate use pushes a connection past it. |
 | `app-key` | derived from your forum's host | Public key the browser and backend authenticate with. |
-| `app-secret` | derived from your database password | Secret used for private channels and for sending events. |
+| `app-secret` | a random secret, generated on install and stored in the forum's settings | Secret used for private channels and for sending events. Never sent to the browser. |
 
 The three groups are worth keeping straight: `server-*` is what the daemon binds to, `js-client-*` is what browsers are told to connect to, and `php-client-*` is how your PHP backend reaches the daemon to hand it events.
 
-:::tip Set the keys explicitly
+:::tip Setting the secret yourself
 
-`app-key` and `app-secret` default to values derived from your forum's hostname and your database password. That works, but it means the secret changes if you ever change your database password, and it ties one credential to another for no particular benefit. Setting both explicitly in `config.php` is the tidier arrangement.
+`app-secret` is a random value that Flarum generates once and keeps in the `flarum-realtime.app-secret` setting, so every server behind the forum shares it. Before Flarum 2.1 (and 2.0.3), it was derived from your database password, which anyone who learned that password could work out. Set `app-secret` in `config.php` only if you want to manage it yourself, for example to rotate it: use a long random value, and restart the daemon after changing it.
 
 :::
+
+The daemon also reads two environment variables, for unusual setups only: `WSS_MAX_REQUEST_SIZE_KB` (default `256`) limits the size of an incoming HTTP request's headers, and `WSS_MAX_BODY_SIZE_KB` (default `4096`) the size of an event the backend sends it. Raise the second only if an extension sends very large events.
 
 :::tip Reducing latency
 
