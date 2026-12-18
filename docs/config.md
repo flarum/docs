@@ -280,6 +280,8 @@ If `imagick` is set but the PHP extension isn't loaded, Flarum uses GD instead, 
 
 GD can't read animated WebP at all. On GD, uploading one as an avatar or icon image is refused with a message suggesting a GIF or a still image instead. Animated GIFs work with both libraries.
 
+An uploaded image may have at most 24 million pixels (width × height). From Flarum 2.1, an animation's frames are added up, each counting as at least 200 × 200 pixels, so a 500 × 500 GIF may have up to 96 frames. A larger animation is refused with a message asking for smaller dimensions or fewer frames.
+
 ### Maintenance modes
 
 Flarum has a maintenance mode that can be enabled by setting the `offline` key in the `config.php` file to one of the following values:

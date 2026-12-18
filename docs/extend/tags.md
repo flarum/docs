@@ -236,6 +236,8 @@ The `tags` resource lists, shows, creates, updates and deletes tags at `/api/tag
 
 `isPrimary` can be set when creating a tag. On update, sending its current value is accepted, but changing it returns a 422 validation error. To change a tag between primary and secondary, use `POST /api/tags/order`, which updates its kind and position together.
 
+The `parent` relationship can only be set when creating a primary tag (with `isPrimary: true` in the same request), and the parent must be a top-level primary tag: anything else returns a 422 validation error. It can't be sent on update. Afterwards, a tag's parent changes only through `POST /api/tags/order`.
+
 ## Tag slugs
 
 Tags uses [slug drivers](slugging.md) for its addresses. It provides `default`, the tag's own slug in any script, and `id_with_slug`, such as `12-feedback`. Add your own with `Extend\ModelUrl`:
