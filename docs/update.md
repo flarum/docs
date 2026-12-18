@@ -1,4 +1,4 @@
-# Updating to Flarum 2.0
+# Updating to Flarum 2
 
 ![Flarum 2.0: rebuilt from the foundation. PHP 8.3+, Laravel 13, Symfony 7.4, Flysystem 3, PostgreSQL and SQLite.](/img/docs/flarum-2.0-header.png)
 
@@ -8,13 +8,15 @@ Back up your database and files, and test the upgrade on a staging copy before u
 
 :::
 
-This guide walks you through upgrading from Flarum v1 to v2. You'll need [Composer](https://getcomposer.org) — if you're not familiar with it, read [our guide](composer.md) first.
+This guide walks you through upgrading from Flarum v1 to v2, which takes you straight to the newest 2.x release, and from Flarum 2.0 to 2.1. You'll need [Composer](https://getcomposer.org) — if you're not familiar with it, read [our guide](composer.md) first.
+
+Already on Flarum 2.0? Go to [Updating from 2.0 to 2.1](#updating-from-20-to-21).
 
 :::danger Run this upgrade with Composer, not the extension manager
 
 The [extension manager](./extensions.md#extension-manager) cannot move a forum from 1.x to 2.0. Its update check skips `flarum/core`, so it never sees that a new major version exists and refuses the upgrade; and the step meant to relax your extension version constraints beforehand does not relax them. Use the command line for this upgrade.
 
-The extension manager is still the right tool for routine updates once you are on 2.0, because those stay within a major version. It is only the jump across majors it cannot do.
+The extension manager is the right tool for routine updates once you are on 2.1. Before that, use the command line: the update from 2.0 to 2.1 replaces the extension manager itself (see [Updating from 2.0 to 2.1](#updating-from-20-to-21)).
 
 :::
 
@@ -174,6 +176,35 @@ php flarum cache:clear
 ```
 
 Then restart your PHP process and opcache if applicable.
+
+`^2.0` installs the newest 2.x release, so this takes you straight past 2.0. Then go through [After updating to 2.1](#after-updating-to-21).
+
+## Updating from 2.0 to 2.1
+
+Flarum 2.1 is a minor release, and most extensions built for 2.0 keep working. Back up your database and files first.
+
+Run this update from the command line, not with the extension manager or the "Update" page your forum shows in the browser. It replaces the extension manager with the [new one](extensions.md#extension-manager), keeping your repositories and credentials; later updates can go through it.
+
+If you tested a 2.1 beta, first run `composer config prefer-stable true`, so Composer picks stable releases wherever one exists. Once every extension you use has a stable release, you can also set `composer config minimum-stability stable`.
+
+From your forum's root folder, run:
+
+```
+composer require flarum/core:"^2.1" --no-update
+composer update --prefer-dist --no-plugins --no-dev -a --with-all-dependencies
+php flarum migrate
+php flarum cache:clear
+php flarum assets:publish
+```
+
+Then restart your PHP process and opcache if applicable. If you run [Realtime](extensions/realtime.md#restarting-the-daemon), restart its daemon, and restart any [queue](queue.md) workers: both keep running the old code until they restart.
+
+### After updating to 2.1
+
+- **Is your forum shown in a frame on another site?** From 2.1, only the forum itself may show its pages in a frame. Add the sites that frame it to `frameAncestors` in `config.php`, or the frame stays empty. See [Framing the forum](config.md#framing-the-forum).
+- **Using FoF PWA?** Update it to its 2.1 release at the same time. Flarum now includes [opening the forum as an app](admin.md#open-as-an-app) itself, and older versions of FoF PWA conflict with it.
+- **New bundled extensions.** [MCP](extensions/mcp.md), [OAuth Provider](extensions/oauth-provider.md) and [AI](extensions/ai.md) aren't installed by the update. Add the ones you want with `composer require flarum/mcp flarum/oauth-provider flarum/ai`, then enable them in the admin dashboard. MCP needs OAuth Provider, so installing MCP brings it along.
+- **PHP.** Flarum 2.1 supports PHP 8.3 to 8.6. Flarum 2.2 will need PHP 8.4 or newer.
 
 ## Troubleshooting
 

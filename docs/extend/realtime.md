@@ -55,7 +55,8 @@ Use `broadcastModelEvent` to push a JSON:API payload of a model whenever certain
         fn ($event) => $event->post,
 
         // (optional) Return the User who caused the event.
-        // That user is excluded from the broadcast — they already know what happened.
+        // The browser tab that made the request is skipped: it already knows what happened.
+        // From Flarum 2.1, the user's other tabs and devices still get the push.
         fn ($event) => $event->user,
 
         // (optional) Override the Pusher event name sent to JS clients.
@@ -94,6 +95,42 @@ Use `broadcastDialogEvent` to push a message to all connected participants of a 
 ```
 
 The payload is sent only to connected users who are members of the dialog.
+
+### Broadcasting to particular users
+
+Use `broadcastToUsers` to send a payload of your own to particular users, when there is no model for realtime to serialise. The callback receives the event and returns each user's payload, keyed by user ID. Return an empty array to send nothing:
+
+```php
+(new RealtimeExtend())
+    ->broadcastToUsers(
+        \Flarum\Messages\Dialog\Event\UserRead::class,
+        fn ($event) => resolve(\Flarum\Messages\ReadReceipts::class)->signals($event),
+    ),
+```
+
+Each user receives their payload on their own channel, under the event's class name. Users who aren't connected miss it, as they would any other broadcast. Users given the same payload share one trigger.
+
+The callback runs when the broadcast goes out, not when the event is raised. On a forum with a queue worker that is later, so someone who has lost access in between isn't told. The event is queued with the broadcast: give it Laravel's `SerializesModels` trait if it carries models, so they are loaded afresh.
+
+Realtime doesn't check who may see a payload, so the callback must leave out anyone who may not.
+### Broadcasting dialog message removals
+
+A message deleted for good can't be rendered for each member, and deleting a dialog's last message deletes the dialog and its memberships. Use `broadcastDialogRemoval` with an event that recorded who could see the message before it was deleted:
+
+```php
+(new RealtimeExtend())
+    ->broadcastDialogRemoval(
+        \Flarum\Messages\DialogMessage\Event\Deleted::class,
+        fn ($event) => [
+            'id' => $event->message->id,
+            'dialogId' => $event->dialogId,
+            'dialogDeleted' => $event->dialogDeleted,
+            'userIds' => $event->memberIds,
+        ],
+    ),
+```
+
+Those users who are connected receive `{data: {type: 'dialog-messages', id}, meta: {dialogId, dialogDeleted}}` on their own channel, under the event's class name.
 
 ### Broadcasting flag events
 
@@ -352,7 +389,7 @@ app.initializers.add('flarum-likes', () => {
 
 When a post is liked, Realtime:
 1. Catches `PostWasLiked` / `PostWasUnliked`.
-2. Fetches `GET /api/posts/{id}` as each connected user who can see the post (excluding the liker).
+2. Fetches `GET /api/posts/{id}` as each connected user who can see the post (skipping only the tab the liker liked it from).
 3. Pushes the JSON:API post payload under the event name `likesMutation`.
 4. In the browser, `onDiscussionStreamEvent('likesMutation')` triggers a post stream reload on the discussion page, showing the updated like count.
 

@@ -73,13 +73,16 @@ For more details on parameters, [checkout the full predefined reusable workflow 
 
 ### How the test matrix is chosen
 
-The backend tests don't run every PHP version against every database. Each PHP version in `php_versions` is paired with one version of every database engine in `db_versions`, the oldest PHP with the oldest version, through to the newest PHP with the newest. The newest version of each engine also runs with a table prefix, because each database driver applies the prefix in its own code. With the default settings that's 11 jobs:
+The backend tests don't run every PHP version against every database. Each PHP version in `php_versions` is paired with one version of every database engine in `db_versions`, the oldest PHP with the oldest version, through to the newest PHP with the newest. The newest version of each engine also runs with a table prefix, because each database driver applies the prefix in its own code. With the default settings that's 12 jobs:
 
 | PHP | Databases |
 |-----|-----------|
 | 8.3 | MySQL 5.7, MariaDB 10.3, PostgreSQL 10, SQLite |
-| 8.4 | MySQL 8.4, MariaDB 11.8, PostgreSQL 15 |
-| 8.5 | MySQL 9.7, MariaDB 12.3, PostgreSQL 18 and SQLite, all with a table prefix |
+| 8.4 | SQLite |
+| 8.5 | MySQL 8.4, MariaDB 11.8, PostgreSQL 15 |
+| 8.6 | MySQL 9.7, MariaDB 12.3, PostgreSQL 18 and SQLite, all with a table prefix |
+
+There are more PHP versions than versions of each database, so PHP 8.4 isn't paired with any of them, and runs once on SQLite.
 
 The matrix is built only from the versions you pass:
 
