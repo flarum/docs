@@ -24,7 +24,8 @@ php flarum cache:clear
 A conversation is between two members, or a group of them. A member can start one with:
 
 - **Send a message** on the other member's profile;
-- **Send a Message** on the Messages page, which asks who the message is for.
+- **Send a Message** on the Messages page, which asks who the message is for;
+- a [link to a new message](#linking-to-a-new-message), from Flarum 2.1.
 
 A message to one member continues the conversation the two already have, rather than starting another. A message to two or more members, or to a [group](#sending-to-groups), starts a group conversation, a new one every time, so the same members can have several.
 
@@ -103,6 +104,39 @@ From the page, members can:
 - sort their conversations by **Latest** activity, **Newest** or **Oldest**;
 - mark a conversation as read, or all of them with **Mark all as read**. Marking every conversation read clears the count without telling anyone their messages were read (see [Read receipts](#read-receipts));
 - see a conversation's participants and when it started, with **Details**.
+
+## Linking to a new message
+
+From Flarum 2.1, a link to `/messages/compose` on your forum opens a new message, ready to send. Put one in a post, a welcome email or a help page, for example so members can contact your moderators in one click.
+
+| Parameter | What it fills in |
+| --- | --- |
+| `to` | The members the message is for, by username, separated by commas. |
+| `groups` | The [groups](#sending-to-groups) the message is for, by ID, separated by commas. The Mods group's ID is 4; you can find the others' at `/api/groups` on your forum. |
+| `content` | The message itself. Encode it as in any link: `%20` for a space, `%0A` for a new line. |
+
+Each one is optional. For example, this link opens a message to alice and bob that starts with "Hello there":
+
+```
+https://example.com/messages/compose?to=alice,bob&content=Hello%20there
+```
+
+And this one opens a message to the moderators:
+
+```
+https://example.com/messages/compose?groups=4&content=I%20need%20help%20with
+```
+
+The link only fills in the message: nothing is sent until the member selects **Send message**, and they can change who it's for and what it says first. When the link is opened:
+
+- A visitor who isn't logged in is asked to log in, and the message opens afterwards.
+- A member who can't send messages is told so, and nothing opens.
+- A member who is already writing something is asked whether to discard it first. If they keep it, they stay where they were, with what they were writing.
+- The recipients are checked as if the member had chosen them themselves. Anyone who can't be messaged is left out, and the member is told who: a username that doesn't exist, the member themselves, a member who [can't reply](#members-who-cant-reply) or [refuses new conversations](#refusing-new-conversations), members beyond **Recipients per message**, or a group the member can't [send to](#sending-to-groups). Anything in `to` or `groups` that can't be a username or a group ID is only counted.
+- Finding members by username needs the **Search users** permission, which members have by default. Without it, the members named in `to` are left out.
+- A message to one member continues the conversation the two already have, as usual.
+
+The address then changes to the Messages page, so reloading it or going back doesn't open the message again.
 
 ## Read receipts
 
