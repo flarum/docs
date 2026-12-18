@@ -138,6 +138,10 @@ class YourAccessToken extends AccessToken
 
 ### Other Backend Changes
 
+* **Stratigility 4.** For PHP 8.6, core now requires `laminas/laminas-stratigility` 4 (2.0 used 3). If your extension uses Stratigility directly:
+  * the `Zend\Stratigility\…` aliases are gone: use the `Laminas\Stratigility\…` names, such as `Laminas\Stratigility\middleware()` and `path()`, which still exist;
+  * `Laminas\Stratigility\Middleware\NotFoundHandler` is gone: use `Laminas\Stratigility\Handler\NotFoundHandler`;
+  * `Handler\NotFoundHandler` and `Middleware\ErrorHandler` take a `Psr\Http\Message\ResponseFactoryInterface` instead of a callable that returns a response.
 * **GDPR anonymizing.** Anonymizing a user now clears only the nullable columns of the `users` table. A column your extension added as `NOT NULL` keeps its value, so anonymize it with your own data type. See [Columns on the users table](gdpr.md#columns-on-the-users-table).
 * **Permission caching.** The permission cache is now flushed as each queued job starts (with a real queue driver) and every 10 seconds in the realtime daemon. Other long-running processes your extension runs must flush it themselves. See [Permission Caching](permissions.md#permission-caching).
 * **Conditional extenders.** The `Conditional` extender has new `whenExtensionsEnabled()` and `whenExtensionsDisabled()` methods for several extensions at once, and `Flarum\Extension\Condition` builds reusable conditions to combine with `all()`, `any()` and `not()`. See [Conditional Extenders](settings.md#conditional-extenders).
