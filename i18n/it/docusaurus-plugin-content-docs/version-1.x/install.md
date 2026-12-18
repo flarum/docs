@@ -15,6 +15,14 @@ Prima di installare Flarum, è importante verificare che il tuo server soddisfi 
 - **MySQL 5.6+** o **MariaDB 10.0.5+**
 - **SSH (command-line) access** to run potentially necessary software maintenance commands, and Composer if you intend on using the command-line to install and manage Flarum extensions.
 
+:::danger Do not run Flarum on an end-of-life PHP version
+
+**We strongly recommend against running Flarum on PHP 7.3, 7.4, 8.0 or 8.1.** These versions no longer receive security fixes from the PHP project, and some of the libraries Flarum uses no longer release fixes for them either. Flarum 1.x still installs on them, but only so that existing forums can keep updating while they move to a supported PHP version.
+
+**Use PHP 8.3 or later.** PHP 8.2 reaches end of life on 31 December 2026. Check the current status on [php.net](https://www.php.net/supported-versions.php).
+
+:::
+
 ## PHP Configuration
 
 Flarum 1.x runs on PHP up to and including 8.5, but it is built on an older framework stack. On modern PHP, some of its dependencies emit deprecation notices. This is expected and does not affect how Flarum works.
@@ -49,28 +57,24 @@ If you don't have SSH access to your server or you prefer not to use the command
 
 [flarum-v1.x-php7.4.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php7.4.zip)
 
-| Flarum Version                         | PHP Version                                          | Public Path | Type                   | Archive                                                                                                                                                                                                                   |
-| -------------------------------------- | ---------------------------------------------------- | ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.8.19 | 8.5                                  | No          | TAR.GZ | [flarum-v1.x-no-public-dir-php8.0.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.0.tar.gz) |
-| 1.8.19 | 8.5                                  | No          | ZIP                    | [flarum-v1.x-no-public-dir-php8.0.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.0.zip)                       |
-| 1.8.19 | 8.5                                  | Yes         | TAR.GZ | [flarum-v1.x-php8.0.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.0.tar.gz)                             |
-| 1.8.19 | 8.5                                  | Yes         | ZIP                    | [flarum-v1.x-php8.0.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.0.zip)                                                   |
-| 1.8.19 | 8.4                                  | No          | TAR.GZ | [flarum-v1.x-no-public-dir-php8.3.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.3.tar.gz) |
-| 1.8.19 | 8.4                                  | No          | ZIP                    | [flarum-v1.x-no-public-dir-php8.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.3.zip)                       |
-| 1.8.19 | 8.4                                  | Yes         | TAR.GZ | [flarum-v1.x-php7.4.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php7.4.tar.gz)                             |
-| 1.8.19 | 8.4                                  | Yes         | ZIP                    | [flarum-v1.x-php8.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.3.zip)                                                   |
-| 1.8.19 | 8.3                                  | No          | TAR.GZ | [flarum-v1.x-no-public-dir-php7.3.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php7.3.tar.gz) |
-| 1.8.19 | 8.3                                  | No          | ZIP                    | [flarum-v1.x-no-public-dir-php7.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php7.3.zip)                       |
-| 1.8.19 | 8.3                                  | Yes         | TAR.GZ | [flarum-v1.x-php8.3.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.3.tar.gz)                             |
-| 1.8.19 | 8.3                                  | Yes         | ZIP                    | [flarum-v1.x-php7.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php7.3.zip)                                                   |
-| 1.8.19 | 8.2 (recommended) | No          | TAR.GZ | [flarum-v1.x-no-public-dir-php8.2.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.2.tar.gz) |
-| 1.8.19 | 8.2 (recommended) | No          | ZIP                    | [flarum-v1.x-no-public-dir-php8.2.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.2.zip)                       |
-| 1.8.19 | 8.2 (recommended) | Yes         | TAR.GZ | [flarum-v1.x-php8.2.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.2.tar.gz)                             |
-| 1.8.19 | 8.2 (recommended) | Yes         | ZIP                    | [flarum-v1.x-php8.2.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.2.zip)                                                   |
-| 1.8.19 | 8.1                                  | No          | TAR.GZ | [flarum-v1.x-no-public-dir-php8.1.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.1.tar.gz) |
-| 1.8.19 | 8.1                                  | No          | ZIP                    | [flarum-v1.x-no-public-dir-php8.1.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-no-public-dir-php8.1.zip)                       |
-| 1.8.19 | 8.1                                  | Yes         | TAR.GZ | [flarum-v1.x-php8.1.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.1.tar.gz)                             |
-| 1.8.19 | 8.1                                  | Yes         | ZIP                    | [flarum-v1.x-php8.1.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/flarum-v1.x-php8.1.zip)                                                   |
+| Flarum Version                         | PHP Version                                          | Public Path | Type                   | Archive                                                                                                                                                                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------- | ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.8.23 | 8.5                                  | No          | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.5.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.5.tar.gz) |
+| 1.8.23 | 8.5                                  | No          | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.5.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.5.zip)                       |
+| 1.8.23 | 8.5                                  | Yes         | TAR.GZ | [flarum-v1.8.23-php8.5.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.5.tar.gz)                             |
+| 1.8.23 | 8.5                                  | Yes         | ZIP                    | [flarum-v1.8.23-php8.5.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.5.zip)                                                   |
+| 1.8.23 | 8.4                                  | No          | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.4.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.4.tar.gz) |
+| 1.8.23 | 8.4                                  | No          | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.4.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.4.zip)                       |
+| 1.8.23 | 8.4                                  | Yes         | TAR.GZ | [flarum-v1.8.23-php8.4.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.4.tar.gz)                             |
+| 1.8.23 | 8.4                                  | Yes         | ZIP                    | [flarum-v1.8.23-php8.4.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.4.zip)                                                   |
+| 1.8.23 | 8.3                                  | No          | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.3.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.3.tar.gz) |
+| 1.8.23 | 8.3                                  | No          | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.3.zip)                       |
+| 1.8.23 | 8.3                                  | Yes         | TAR.GZ | [flarum-v1.8.23-php8.3.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.3.tar.gz)                             |
+| 1.8.23 | 8.3                                  | Yes         | ZIP                    | [flarum-v1.8.23-php8.3.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.3.zip)                                                   |
+| 1.8.23 | 8.2 (recommended) | No          | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.2.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.2.tar.gz) |
+| 1.8.23 | 8.2 (recommended) | No          | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.2.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-no-public-dir-php8.2.zip)                       |
+| 1.8.23 | 8.2 (recommended) | Yes         | TAR.GZ | [flarum-v1.8.23-php8.2.tar.gz](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.2.tar.gz)                             |
+| 1.8.23 | 8.2 (recommended) | Yes         | ZIP                    | [flarum-v1.8.23-php8.2.zip](https://github.com/flarum/installation-packages/raw/main/packages/v1.x/v1.8.23/flarum-v1.8.23-php8.2.zip)                                                   |
 
 ### Installing using the Command Line Interface
 
@@ -79,6 +83,24 @@ Flarum usa [Composer](https://getcomposer.org) per gestire le sue dipendenze ed 
 ```bash
 composer create-project flarum/flarum:^1.8.0 .
 ```
+
+:::info Security advisories
+
+Composer 2.9 and later block packages that have published security advisories, and some of the libraries Flarum 1.x is built on have advisories with no fixed release for 1.x. Flarum 1.x does not use the affected code in an exploitable way, and `flarum/flarum` 1.8.22 and later tell Composer to ignore exactly those advisories, so a new install works as is. If Composer still stops with "affected by security advisories", see [Blocked by security advisories](update.md#blocked-by-security-advisories).
+
+:::
+
+:::warning PHP 7.3 and 7.4
+
+**PHP 7 is end of life and we do not recommend it** (see [Server Requirements](#server-requirements)). If you have no choice for now, note that the `flarum/gdpr` extension included in new installs needs PHP 8, so install without it:
+
+```bash
+composer create-project flarum/flarum:^1.8.0 . --no-install
+composer remove flarum/gdpr --no-update
+composer install
+```
+
+:::
 
 Mentre questo comando è in esecuzione, puoi configurare il tuo server web. Dovrai assicurarti che il tuo webroot sia impostato su `/percorso/del/tuo/forum/public`, e impostare [URL Rewriting](#url-rewriting) come descritto qui sotto.
 
