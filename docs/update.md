@@ -166,6 +166,8 @@ php flarum cache:clear
 php flarum assets:publish
 ```
 
+On MySQL and MariaDB, `php flarum migrate` rebuilds the private messages table, so that long messages are stored whole. On a forum with millions of messages this can take a few minutes (about 40 seconds per million messages on MariaDB 11.8), and on MySQL nothing can be written to private messages while it runs.
+
 Then restart your PHP process and opcache if applicable. If you run [Realtime](extensions/realtime.md#restarting-the-daemon), restart its daemon, and restart any [queue](queue.md) workers: both keep running the old code until they restart.
 
 ### After updating to 2.1
@@ -173,6 +175,7 @@ Then restart your PHP process and opcache if applicable. If you run [Realtime](e
 - **Is your forum shown in a frame on another site?** From 2.1, only the forum itself may show its pages in a frame. Add the sites that frame it to `frameAncestors` in `config.php`, or the frame stays empty. See [Framing the forum](config.md#framing-the-forum).
 - **New bundled extensions.** [MCP](extensions/mcp.md), [OAuth Provider](extensions/oauth-provider.md) and [AI](extensions/ai.md) aren't installed by the update. Add the ones you want with `composer require flarum/mcp flarum/oauth-provider flarum/ai`, then enable them in the admin dashboard. MCP needs OAuth Provider, so installing MCP brings it along.
 - **PHP.** Flarum 2.1 supports PHP 8.3 to 8.6. Flarum 2.2 will need PHP 8.4 or newer.
+- **Custom CSS.** Flarum and its bundled extensions now lay pages out with logical properties, such as `margin-inline-start`, so that right-to-left languages work. A rule in your custom CSS or theme that sets a left or right property, such as `margin-left: 0`, no longer overrides their spacing. Use the logical property instead, such as `margin-inline-start: 0`.
 
 ## Troubleshooting
 
