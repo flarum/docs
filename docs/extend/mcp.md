@@ -409,7 +409,7 @@ The protected resource metadata names the forum as the authorization server, and
 | Response | When |
 | --- | --- |
 | `401`, with no `error` in the challenge | There is no token and guests may not use the server, or a guest called a tool that writes. |
-| `401` with `error="invalid_token"` | The token is invalid, expired or revoked, belongs to a member who can't connect applications, or was issued for another resource. |
+| `401` with `error="invalid_token"` | The token is invalid, expired or revoked, belongs to a member who can't connect applications, or was issued for another resource. Also when the token's application is revoked or no longer allowed, for example after [self-registered applications are switched off](../extensions/oauth-provider.md#choosing-which-applications-may-connect). |
 | `403` with `error="insufficient_scope"` | The token lacks `mcp:read`, or a tool that writes was called without `mcp:write`. |
 | `403` with `forbidden` as the `error` of the JSON body | The member doesn't have the **Connect AI assistants (MCP)** permission. There is no challenge: signing in again doesn't help. |
 

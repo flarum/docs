@@ -36,7 +36,7 @@ Members connect their own assistants. The **Connect** tab of the extension's adm
 
 | Assistant | How |
 | --- | --- |
-| **Claude** | In Claude, open **Settings > Connectors**, choose **Add custom connector** and paste the server URL. Claude then asks you to sign in to the forum. |
+| **Claude** | In Claude, open **Settings > Customize > Connectors** (or **Plugins**, on accounts that have the newer Plugins page), choose **Add > Add custom connector** and paste the server URL. Claude then asks you to sign in to the forum. |
 | **ChatGPT** | In ChatGPT's settings, open **Connectors** (developer mode must be on), create a connector, paste the server URL and choose **OAuth**. ChatGPT then asks you to sign in to the forum. |
 | **VS Code** | Add the server to `.vscode/mcp.json` in your project, or to your user configuration. VS Code asks you to sign in to the forum when it first connects. |
 | **Cursor and other clients** | Use a [developer token](#developer-tokens) instead of signing in. |
