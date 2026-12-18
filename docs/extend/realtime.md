@@ -55,7 +55,8 @@ Use `broadcastModelEvent` to push a JSON:API payload of a model whenever certain
         fn ($event) => $event->post,
 
         // (optional) Return the User who caused the event.
-        // That user is excluded from the broadcast — they already know what happened.
+        // The browser tab that made the request is skipped: it already knows what happened.
+        // From Flarum 2.1, the user's other tabs and devices still get the push.
         fn ($event) => $event->user,
 
         // (optional) Override the Pusher event name sent to JS clients.
@@ -388,7 +389,7 @@ app.initializers.add('flarum-likes', () => {
 
 When a post is liked, Realtime:
 1. Catches `PostWasLiked` / `PostWasUnliked`.
-2. Fetches `GET /api/posts/{id}` as each connected user who can see the post (excluding the liker).
+2. Fetches `GET /api/posts/{id}` as each connected user who can see the post (skipping only the tab the liker liked it from).
 3. Pushes the JSON:API post payload under the event name `likesMutation`.
 4. In the browser, `onDiscussionStreamEvent('likesMutation')` triggers a post stream reload on the discussion page, showing the updated like count.
 
