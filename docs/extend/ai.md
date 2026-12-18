@@ -48,7 +48,18 @@ return [
 
 An invalid key throws an `InvalidArgumentException`, as does a key another extension already registered.
 
-The feature then appears on the AI page's **Features** tab, and its permission on the **Permissions** tab, which the page only shows once some extension has registered a feature. The permission is `ai.feature.` followed by the key, such as `ai.feature.acme-tldr.summaries`. No group has it to begin with, and guests can be given it.
+The feature then appears on the AI page's **Features** tab, and its permission on the **Permissions** tab, which the page only shows once some extension has registered a feature with a permission. The permission is `ai.feature.` followed by the key, such as `ai.feature.acme-tldr.summaries`. No group has it to begin with, and guests can be given it.
+
+### Features only the forum uses
+
+A feature only the forum itself uses, such as a background check or a scheduled job, is registered with `systemFeature()` instead. It takes the same arguments as `feature()`:
+
+```php
+(new Ai())
+    ->systemFeature('acme-antispam.check', 'acme-antispam.admin.ai.check_label', 'acme-antispam.admin.ai.check_help'),
+```
+
+It appears on the **Features** tab with the same settings: the admin turns it on, and chooses its connection, model, daily limit, temperature and longest reply. But it has no permission, so it isn't on the **Permissions** tab, and it is never in `Ai::availableTo()` or the forum's [`aiFeatures`](#in-the-frontend) attribute. Call it with `asSystem()`: `as($actor)` throws a `LogicException`.
 
 ## Making calls
 
@@ -100,7 +111,7 @@ Every call says who it's for. A call that doesn't throws a `LogicException`.
 
 | Method | |
 | --- | --- |
-| `as(User $actor)` | For a member or guest. They need the feature's permission, and the call counts against their daily limit, or the one guests share. Admins have no daily limit. |
+| `as(User $actor)` | For a member or guest. They need the feature's permission, and the call counts against their daily limit, or the one guests share. Admins have no daily limit. Throws a `LogicException` for a feature registered with `systemFeature()`. |
 | `asSystem()` | For the forum itself, such as a scheduled job. No permission is needed, and only the feature's and the connection's limits apply. |
 
 Both return a new object, so a `FeatureCall` can be kept and reused.

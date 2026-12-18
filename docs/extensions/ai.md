@@ -41,7 +41,7 @@ Go to the extension's page in the admin panel. It has these tabs:
 - **Connections**: the providers the forum can reach, and checks of what AI features need from the server.
 - **Features**: the features extensions have registered, each with its own settings, and the health of the models they use.
 - **Usage**: the daily limits for members and guests, and how many tokens have been used.
-- **Permissions**: who may use each feature. It only appears once an extension has registered a feature.
+- **Permissions**: who may use each feature. It only appears once an extension has registered a feature that members or guests can use.
 
 Saving saves your changes on the Connections, Features and Usage tabs. Connections you add or edit are saved with the page, not when you close their form. Changes on the Permissions tab are saved straight away, as on the main Permissions page.
 
@@ -149,6 +149,8 @@ The **Features** tab lists the features that enabled extensions have registered.
 
 Every feature is off until you turn it on. Members and guests also need its [permission](#permissions) to use it.
 
+Some features are only used by the forum itself, such as a background check or a scheduled job. They have the same settings, but no permission, and the tab says so.
+
 | Setting | What it is |
 | --- | --- |
 | **Use AI for …** | Turns the feature on. |
@@ -158,7 +160,9 @@ Every feature is off until you turn it on. Members and guests also need its [per
 | **Temperature** | How varied the replies are, from 0 to 2. Some providers accept at most 1. Leave it empty for the extension's own. |
 | **Longest Reply (Tokens)** | The most tokens a reply may use. Leave it empty for the extension's own. |
 
-Some models refuse a temperature, as current Claude models do. When a model refuses a temperature of 1 or lower, the feature asks again without one, and from then on leaves it out of that feature's calls to that model. A higher temperature that a model refuses makes the call fail: lower it. The page notes it under the temperature.
+Some models refuse a temperature, as current Claude models do. When a model refuses a temperature of 1 or lower, the feature asks again without one, and from then on leaves it out of that feature's calls to that model. A higher temperature that a model refuses makes the call fail: lower it. When it's the temperature set here, the page notes it under the temperature.
+
+On Anthropic connections, the extension's own temperature is left out by the Laravel AI SDK for models it doesn't list as taking one, such as current Claude models, without a note. The temperature set here is still sent.
 
 If you remove a connection, features that used it go back to the default connection.
 
@@ -174,19 +178,19 @@ Providers retire their models. The **Models** section, at the top of the **Featu
 
 The models in use are checked each day by the [scheduler](../scheduler.md), or straight away with **Check Now**. While there's a problem, the admin dashboard shows it too, with a link to choose other models.
 
-When a feature's own model is gone, its calls use the model the extension chose, or else the connection's default model, until you choose another.
+When a feature's own model is gone, its calls use the connection's default model until you choose another. If the connection has no default model, or it is the one that's gone, the calls fail.
 
 Some connections can't be checked. The section says which: those whose provider doesn't list its models, and those whose provider couldn't be asked, which usually means a wrong key or API URL.
 
 ## Permissions
 
-Each feature adds a permission, **Use AI: …**, under **Participate** on the **Permissions** tab. Its name is `ai.feature.` followed by the feature's key, such as `ai.feature.acme-tldr.summaries`.
+Each feature that members or guests can use adds a permission, **Use AI: …**, under **Participate** on the **Permissions** tab. Its name is `ai.feature.` followed by the feature's key, such as `ai.feature.acme-tldr.summaries`.
 
 No group has it to begin with. Grant it to the groups that should use the feature.
 
 Guests can be given it too. If guests can use a feature while their daily limit is empty, any visitor could spend the forum's tokens without end, and the page warns about it. Set **Tokens per Day for All Guests** before granting guests a feature.
 
-Calls a feature makes for the forum itself, such as a scheduled job, need no permission.
+Calls a feature makes for the forum itself, such as a scheduled job, need no permission. Features only the forum itself uses have none.
 
 ## Limits
 
@@ -237,7 +241,7 @@ Whoever runs the server can set up connections in `config.php`, under `ai`. They
 ],
 ```
 
-- Each connection is the name features refer to it by, and its settings. `driver` is the provider, as the Laravel AI SDK names it (`anthropic`, `bedrock`, `openai-compatible`, …), and the rest are that provider's settings in the SDK's [`config/ai.php`](https://github.com/laravel/ai/blob/1.x/config/ai.php), such as `key` and `url`. Add `model` for the default model and `monthly_tokens` for the monthly limit, as on the page.
+- Each connection is the name features refer to it by, and its settings. `driver` is the provider, as the Laravel AI SDK names it (`anthropic`, `bedrock`, `openai-compatible`, …), and the rest are that provider's settings in the SDK's [`config/ai.php`](https://github.com/laravel/ai/blob/1.x/config/ai.php), such as `key` and `url`. Add `model` for the default model and `monthly_tokens` for the monthly limit, as on the page. For Bedrock, add `guardrail_id` (a guardrail ID or ARN) and `guardrail_version` (`DRAFT` if left out) for a [guardrail](#amazon-bedrock). For an OpenAI-compatible server, `include_stream_usage` set to `false` turns off **Include usage in streamed replies**: see [OpenAI-compatible servers](#openai-compatible-servers).
 - Providers the AI page doesn't offer can be set up here, as can Bedrock connections that use an access key pair (`access_key_id` and `secret_access_key`) or assume a role (`assume_role`).
 - The AI page shows these connections read-only, marked **Set in config.php**, without their keys. Admins can't add a connection with the same name.
 - `default_connection` fixes the default connection. The page shows it as **Default, set in config.php**.
