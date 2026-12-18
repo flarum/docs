@@ -98,6 +98,31 @@ The three methods:
 
 Besides `$this->user`, the base class gives you `$this->erasureRequest` (`null` during an export), `$this->settings`, `$this->url` and `$this->translator`, and `getDisk($name)` for files stored on a [filesystem disk](filesystem.md).
 
+### Running inside the erasure's transaction
+
+From Flarum 2.1, the `anonymize()` or `delete()` methods of all data types run in one database transaction. If any of them throws, the whole erasure is rolled back, and it may run again later. Let exceptions through, and leave anything that can't be undone, such as deleting files or calling another service, until after the commit:
+
+```php
+public function delete(): void
+{
+    $path = $this->user->acme_file_path;
+
+    if (! $path) {
+        return;
+    }
+
+    $this->user->getConnection()->afterCommit(function () use ($path) {
+        try {
+            $this->getDisk('acme-files')->delete($path) || throw new RuntimeException('The disk refused.');
+        } catch (Throwable $e) {
+            resolve(LoggerInterface::class)->error("Could not delete $path: {$e->getMessage()}");
+        }
+    });
+}
+```
+
+By then the account is gone, so catch and log errors there: an uncaught one skips the callbacks after it and reports the erasure as failed.
+
 ### Describing what it does
 
 The **GDPR Integrations** page in the admin panel lists every data type with what it does on export, anonymization and deletion, so admins can decide which actions to allow. The base class reads these descriptions from translations keyed on the lowercased class name. Add them to your extension's locale file:

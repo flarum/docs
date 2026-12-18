@@ -50,11 +50,15 @@ Find these on the extension's page in the admin panel.
 | **Allow anonymization for erasure requests** | On | Lets moderators erase an account by [anonymizing](#anonymization) it. |
 | **Allow deletion for erasure requests** | Off | Lets moderators erase an account by [deleting](#deletion) it, along with everything they posted. |
 | **Default action for erasure requests** | Anonymization | The action used when a request is processed automatically after 30 days, and when a moderator erases a user with **Erase using default action**. |
-| **Default username for anonymized users** | `Anonymous` | The username given to anonymized accounts. The ID of the erasure request is added to it, for example `Anonymous12`. |
+| **Default username for anonymized users** | `Anonymous` | The username given to anonymized accounts. The ID of the erasure request is added to it, for example `Anonymous12`. If another account already has that username or its email address, a hyphen and ten random lowercase letters and digits are added as well. |
 
 :::caution Keep the default action allowed
 
-The default action must be one of the actions you allow. If the default is **Deletion** but deletion is not allowed, automatic processing and **Erase using default action** both fail, and the account is not erased.
+The default action should be one of the actions you allow. If it is not, no account is erased with it:
+
+- The **Erase** modal doesn't offer **Erase using default action**, only a button for each allowed action.
+- `DELETE /api/users/{id}` without a `gdprMode` is refused with a 422 error.
+- The daily task logs an error and leaves requests due for [automatic processing](#automatic-processing) waiting. They are processed on its first run after you allow the default action or change it. Requests where a moderator already chose an action that is still allowed are processed with that action as usual.
 
 :::
 
@@ -96,25 +100,29 @@ The archive contains:
 
 Opening the link doesn't confirm the request by itself, so mail security scanners, which open links in incoming mail, can't confirm it for the member. This applies from Flarum 2.0.1. Before then, opening the link confirmed the request.
 
-Until the request is processed, the member can cancel it from the same place. A moderator with **Process erasure requests** can also cancel it. The member gets a notification and an email when a request is cancelled, and a final email when their account has been erased.
+The member can cancel the request from the same place while it waits for their confirmation or for a moderator, but not once it is being processed. A moderator with **Process erasure requests** can also cancel it until then. The member gets a notification and an email when a request is cancelled, and a final email when their account has been erased.
 
 ## Handling erasure requests
 
 Users with **Process erasure requests** see an **Account Erasure Requests** dropdown in the forum header whenever there are confirmed requests. Each request shows when it was made, when it was confirmed, the member's reason, and the date it becomes eligible for automatic processing.
 
+The same list is also a page at `/erasure-requests`, which only users with **Process erasure requests** can open. On phones, the button in the header opens this page. From Flarum 2.1, the page can also be opened directly from its address or reloaded.
+
 Processing a request asks for an optional comment, then offers a button for each allowed action: **Anonymize user** and **Delete user**. The erasure runs as a queued job.
 
 ### Automatic processing
 
-The daily `gdpr:process-erase-requests` task queues confirmed requests that are still waiting 30 days after confirmation. It uses the [default action](#settings) and records the system as the processor. If a moderator already chose an action and that action is still enabled, the task keeps their choice and records them as the processor. If that action has since been disabled, the task uses the default action and records the system as the processor.
+The daily `gdpr:process-erase-requests` task queues confirmed requests that are still waiting 30 days after confirmation. It uses the [default action](#settings) and records the system as the processor. If a moderator already chose an action and that action is still enabled, the task keeps their choice and records them as the processor. If that action has since been disabled, the task uses the default action and records the system as the processor. When a moderator's chosen action failed, the request's process modal says that automatic processing will use it again, and who chose it.
 
 The same task also requeues erasures that have been processing for at least six hours. It makes up to three attempts to requeue each stuck erasure.
+
+The task tries each request automatically up to three times. After the third failure, or once a stuck erasure has been requeued three times without finishing, the request is no longer processed automatically and waits for a moderator. Its process modal then says that automatic processing failed and requires manual action.
 
 ### Anonymization
 
 Anonymization keeps the member's posts and discussions in place but removes who wrote them:
 
-- The username becomes the default anonymous username plus the request ID, and the email becomes `<username>@flarum-gdpr.local`.
+- The username becomes the default anonymous username plus the request ID, and the email becomes `<username>@flarum-gdpr.local`. If either is already taken, a hyphen and ten random lowercase letters and digits are added to the username.
 - The password is replaced with a random one, preferences are reset, and the account is removed from all groups.
 - The other columns on the `users` table that can be empty are cleared, including data that extensions store there, such as a nickname or bio. Counts such as the number of posts are kept, and so are columns that can't be empty, unless the extension that added them anonymizes them itself.
 - The avatar is deleted, along with all access tokens, API keys and connected login providers.
@@ -138,10 +146,10 @@ From Flarum 2.0.1, the discussions they posted in are left as if each of their p
 
 With GDPR enabled, the **Delete** button in a user's controls is replaced by **Erase**. It does not need a request from the member:
 
-- **Erase using default action** erases the account with the [default action](#settings).
-- If both actions are allowed, separate **Anonymize user** and **Delete user** buttons are offered as well.
+- **Erase using default action** erases the account with the [default action](#settings). It is only offered while the default action is allowed.
+- If both actions are allowed, or the default action is not, a separate button is offered for each allowed action: **Anonymize user** and **Delete user**.
 
-The same applies to `DELETE /api/users/{id}` through the REST API, which accepts an optional `gdprMode` of `anonymization` or `deletion` in the request body.
+The same applies to `DELETE /api/users/{id}` through the REST API, which accepts an optional `gdprMode` of `anonymization` or `deletion` in the request body. An action that is not allowed is refused with a 422 error.
 
 :::caution Removing spam accounts
 
