@@ -119,7 +119,7 @@ To stop them, see [Choosing which applications may connect](#choosing-which-appl
 
 Anyone can register an application without signing in, so the forum limits how often it happens from each IP address:
 
-- 10 registrations an hour;
+- 10 registration requests an hour, counting refused and malformed ones;
 - 20 metadata document fetches an hour.
 
 IPv6 addresses are counted per `/64` network.
@@ -165,11 +165,51 @@ An application renews its access with its refresh token, without asking the memb
 
 ## Keys and backups
 
-The extension signs tokens with keys it creates the first time it needs them. They are stored in `storage/oauth-provider/`, readable only by the web server's user.
+The extension signs tokens with an RSA key, and encrypts authorization codes and refresh tokens with a second key. It creates both the first time it needs them, and stores them in the `oauth_provider_keys` database table. Every server or container behind the forum shares them through the database.
 
-- **Back up that directory.** If its keys are lost, every token stops working, and applications have to send members through sign-in again.
-- **Never serve it publicly.**
-- **With several servers or containers, share it** between them and keep it across deployments. Otherwise each one creates its own keys and rejects the others' tokens.
+- **Back up the database.** If the keys are lost, every token stops working, and applications have to send members through sign-in again.
+- **Keys from an earlier beta**, in `storage/oauth-provider/` or in the settings, are taken over on first use, so tokens they issued keep working. If only some servers have that directory, let one of them answer the first OAuth request after the upgrade. Keep the directory until every server runs Flarum 2.1, then delete it.
+
+### Keys in config.php
+
+To keep the keys out of the database, for example in a secrets manager, set them in `config.php`. Keys set there take precedence over the stored ones:
+
+```php
+'oauth_provider' => [
+    'signing_key' => getenv('FLARUM_OAUTH_SIGNING_KEY'),
+    'encryption_key' => getenv('FLARUM_OAUTH_ENCRYPTION_KEY'),
+],
+```
+
+- `signing_key` is an RSA private key of at least 2048 bits, in PEM format.
+- `encryption_key` is a key such as `php flarum oauth:keys:generate` makes.
+- `previous_signing_keys` and `previous_encryption_keys` are optional lists of [replaced keys](#rotating-the-keys) that should keep working. A replaced signing key can be given as its public key.
+
+An entry that is set but empty, such as an environment variable that isn't set, is an error: the forum doesn't fall back to the database. Back up wherever the keys come from, as well as the database.
+
+To move keys a forum already uses into `config.php` without invalidating any token, use `php flarum oauth:keys:export`. Once every server has them in `config.php`, delete the copies in the database with `php flarum oauth:keys:delete-stored`.
+
+### Rotating the keys
+
+`php flarum oauth:keys:rotate` replaces the stored keys. What the replaced keys issued keeps working until it expires: the replaced signing key stays published for two hours, and the replaced encryption key is kept for 32 days. Members don't have to sign in again.
+
+If a key may have leaked, add `--revoke-replaced`. Everything the replaced keys issued stops working at once, and applications have to send members through sign-in again. Applications that check tokens themselves accept the old ones until they fetch `/.well-known/jwks.json` again.
+
+Tokens issued before the upgrade from an earlier beta don't name their key, and some applications check them only against the first key published. Wait an hour after upgrading before the first rotation.
+
+The command doesn't replace keys set in `config.php`, and refuses to run if both are set there. Replace them in `config.php` instead, and keep the replaced ones in `previous_signing_keys` for two hours and in `previous_encryption_keys` for 32 days. If your servers pick up a new `config.php` one at a time, first add the new keys to `previous_signing_keys` and `previous_encryption_keys` on every server, then make them the keys in use. If only one of the keys is set in `config.php`, the command replaces the stored one and reminds you to replace the other there.
+
+### Commands
+
+| Command | What it does |
+| --- | --- |
+| `php flarum oauth:keys` | Shows where the keys come from, `config.php` or the database, and which are in use. It also warns about stored keys that `config.php` overrides, and about keys left in `storage/oauth-provider/`. |
+| `php flarum oauth:keys:generate` | Prints new keys for `config.php`. It doesn't use or store them. |
+| `php flarum oauth:keys:export` | Prints the keys in use, and the replaced ones that still verify or decrypt, for `config.php`. |
+| `php flarum oauth:keys:rotate [--revoke-replaced]` | Replaces the stored keys. See [Rotating the keys](#rotating-the-keys). |
+| `php flarum oauth:keys:delete-stored` | Deletes the stored keys that `config.php` overrides. Run it only once every server has the keys in `config.php`: a server without them would create new ones. Database backups made before still hold the deleted keys. |
+
+`oauth:keys:generate` and `oauth:keys:export` print secrets: whoever has them can sign members in to every connected application. Keep their output out of version control and logs.
 
 ## Running behind a reverse proxy
 

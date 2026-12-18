@@ -210,7 +210,7 @@ All endpoints are on the forum's URL.
 | `/oauth/register` | POST | Dynamic client registration, when enabled |
 | `/.well-known/openid-configuration` | GET | OpenID Connect discovery |
 | `/.well-known/oauth-authorization-server` | GET | Authorization server metadata |
-| `/.well-known/jwks.json` | GET | The public key that verifies tokens |
+| `/.well-known/jwks.json` | GET | The public keys that verify tokens |
 
 Clients call the token, revocation and registration endpoints directly, so they need no CSRF token.
 
@@ -341,7 +341,7 @@ Send a JSON object:
 
 The response is `201` with the client's metadata and its `client_id`. No registration access token is issued, so the client can't update or delete its registration.
 
-Registrations are limited to 10 an hour per IP address, or per `/64` for IPv6. Over the limit, the response is `429 too_many_requests`.
+Every request to the endpoint counts towards a limit of 10 an hour per IP address, or per `/64` for IPv6, including requests that are refused or malformed. Over the limit, the response is `429 too_many_requests`.
 
 ### Client ID Metadata Documents
 
@@ -409,9 +409,9 @@ If the redirect URIs in the document change, members are asked for consent again
 
 ### `GET /.well-known/jwks.json`
 
-The RSA public key that verifies access tokens and ID tokens. It has:
+The RSA public keys that verify access tokens and ID tokens: the key in use, and every replaced key that still verifies what it signed. Each has:
 
 - `kty: RSA`, `use: sig` and `alg: RS256`;
-- a `kid` that changes when the key changes.
+- a `kid`, which access tokens and ID tokens name in their header.
 
-The forum creates the key on first use and stores it in `storage/oauth-provider/`. If the key is replaced, every token issued with the old one stops working. Clients that fetch the key set again when they see an unknown `kid` pick up the new key automatically.
+When the admin [rotates the keys](../extensions/oauth-provider.md#rotating-the-keys), new tokens name the new key at once. The replaced key stays in the set for two hours, longer than the tokens it signed last, unless the admin revokes it. Clients that cache the key set must fetch it again when a token names a `kid` they don't know, as most OpenID Connect libraries do. For where the keys are kept, see [Keys and backups](../extensions/oauth-provider.md#keys-and-backups).

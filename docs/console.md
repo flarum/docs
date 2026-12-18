@@ -262,3 +262,43 @@ Deletes the [AI](extensions/ai.md) extension's usage records older than 90 days.
 Checks that the AI models features use are still offered by their providers, and records the ones that are deprecated or gone for the admin to see. It runs daily through the [scheduler](scheduler.md). See [Models](extensions/ai.md#models).
 
 It exits with an error when a connection's provider could not be asked for its models.
+
+## OAuth Provider Commands
+
+These commands are added by the [OAuth Provider](extensions/oauth-provider.md) extension, so they are only available while it is enabled. The `oauth:keys` commands manage the keys that sign and encrypt its tokens: see [Keys and backups](extensions/oauth-provider.md#keys-and-backups).
+
+### oauth:keys
+
+`php flarum oauth:keys`
+
+Shows where the keys come from, `config.php` or the database, and which are in use. It also warns about stored keys that `config.php` overrides, and about keys left in `storage/oauth-provider/` by an earlier beta.
+
+### oauth:keys:generate
+
+`php flarum oauth:keys:generate`
+
+Prints new keys for `config.php`. It doesn't use or store them. The output is secret.
+
+### oauth:keys:export
+
+`php flarum oauth:keys:export`
+
+Prints the keys in use, and the replaced ones that still verify or decrypt, for `config.php`. Use it to move the keys into `config.php` without invalidating any token. The output is secret.
+
+### oauth:keys:rotate
+
+`php flarum oauth:keys:rotate [--revoke-replaced]`
+
+Replaces the keys stored in the database. What the replaced keys issued keeps working until it expires, unless you pass `--revoke-replaced`, for keys that may have leaked. Keys set in `config.php` are replaced there: see [Rotating the keys](extensions/oauth-provider.md#rotating-the-keys).
+
+### oauth:keys:delete-stored
+
+`php flarum oauth:keys:delete-stored`
+
+Deletes the keys stored in the database that `config.php` overrides. Run it only once every server has the keys in `config.php`.
+
+### oauth:prune-clients
+
+`php flarum oauth:prune-clients`
+
+Deletes self-registered applications older than 30 days that no member ever authorized. It runs daily through the [scheduler](scheduler.md), so it should generally not be run manually.
