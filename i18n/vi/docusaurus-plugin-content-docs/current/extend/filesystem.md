@@ -7,7 +7,7 @@ Các tiện ích mở rộng có thể sử dụng các hữu ích được cung
 ## Ổ đĩa
 
 Filesystem **disks** represent storage locations, and are backed by storage drivers, which we'll cover later.
-Flarum core has 2 disks: `flarum-assets` and `flarum-avatars`.
+Flarum core has 3 disks: `flarum-assets`, `flarum-avatars` and, from Flarum 2.1, `flarum-icons`, which holds the [icon images](models.md#icon-images) of groups and tags.
 
 ### Sử dụng các ổ đĩa hiện có
 
