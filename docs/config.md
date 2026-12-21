@@ -37,7 +37,7 @@ Here are the options core reads, with what each one does:
   ),
   'queue' =>
   array (
-    'driver' => 'sync', // Use the standard sync queue. Omitting this entirely will have the same effect
+    'driver' => 'sync', // the default; for local testing only. Production forums should use 'database' or better: see the Queue guide
   ),
   'session' =>
   array (
@@ -143,12 +143,12 @@ Options that expect an array, such as `safe_mode_extensions`, need building from
 
 ### Queues
 
-Flarum ships with support for two queue drivers - `sync` and `database`. Many tasks, or 'jobs' can be offloaded to a separate process in order to improve response times and provide a better user experience.
+Flarum ships with support for two queue drivers - `sync` and `database`. Many tasks, or 'jobs' can be offloaded to a separate process in order to improve response times and provide a better user experience. `sync` is meant for local development and testing: production forums should use at least `database`. See [Which queue should I use?](queue.md#which-queue-should-i-use).
 
 The only configuration key read from `config.php` is `driver`. Omitting the `queue` block entirely is equivalent to setting `driver` to `sync`.
 
 * `sync` - default behaviour; jobs run immediately inline during the request
-* `database` - stores jobs in a dedicated `queue_jobs` database table, which are then processed via the [scheduler](scheduler.md) in a separate process. It is strongly advised that the scheduler is configured to run _every minute_
+* `database` - stores jobs in a dedicated `queue_jobs` database table, which are then processed via the [scheduler](scheduler.md) in a separate process. The scheduler must be configured to run _every minute_
 
 When the `database` driver is active, additional tuning options (retries, memory limit, timeout, etc.) become available on the admin panel's [Advanced page](admin.md#queue).
 
