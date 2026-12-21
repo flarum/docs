@@ -20,7 +20,7 @@ Apart from the above-mentioned sections, the Admin Dashboard also allows you to 
 
 Its status widget lists the Flarum, PHP and database versions, the scheduler's status, and the queue and session drivers. From Flarum 2.1 it also shows the image driver: see [Image processing](config.md#image-processing).
 
-Besides [statistics](extensions/statistics.md), the Dashboard warns about problems with the forum's setup, such as debug mode being on. From Flarum 2.1, it also warns when the server holds back responses that should reach the browser as they're written: see [Responses held back](troubleshoot.md#responses-held-back).
+Besides [statistics](extensions/statistics.md), the Dashboard warns about problems with the forum's setup, such as debug mode being on. From Flarum 2.1, it also warns when the server holds back responses that should reach the browser as they're written: see [Responses held back](troubleshoot.md#responses-held-back). From Flarum 2.1.1, it warns when the queue is not suitable for production or is not keeping up: see [Dashboard warnings](queue.md#dashboard-warnings).
 
 ## The Basics page
 
@@ -141,17 +141,18 @@ Only shown on forums that use PostgreSQL. Choose the text search configuration u
 
 Shows which [queue driver](queue.md) the forum uses.
 
-- With the default `sync` driver, jobs run during the request, and there is nothing to set.
+- With the default `sync` driver, jobs run during the request, and there is nothing to set. The page warns that production forums should use a real queue, and says whether the scheduler is ready for the `database` queue. See [Which queue should I use?](queue.md#which-queue-should-i-use).
+- With the `database` driver, the page shows the same warnings as the Dashboard when jobs aren't being processed or are falling behind. See [Dashboard warnings](queue.md#dashboard-warnings).
 - With any other driver, you can pause job processing for all queues or for each queue. See [Pausing a queue](queue.md#pausing-a-queue).
 - With the `database` driver, you can also tune the worker:
 
-| Setting                                      | Default | Mô tả                                                                            |
-| -------------------------------------------- | ------- | -------------------------------------------------------------------------------- |
-| **Job Retries**                              | `1`     | How many times a job is attempted before it is marked as failed. |
-| **Memory Limit (MB)**     | `128`   | How much memory the worker can use before it restarts.           |
-| **Job Timeout (seconds)** | `60`    | How long a single job can run before it times out.               |
-| **Rest Time (seconds)**   | `0`     | How long to wait between jobs.                                   |
-| **Backoff (seconds)**     | `0`     | How long to wait before retrying a failed job.                   |
+| Setting                                      | Default | Mô tả                                                                                                                                                                                                                   |
+| -------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Job Retries**                              | `1`     | How many times a job is attempted before it is marked as failed.                                                                                                                                        |
+| **Memory Limit (MB)**     | `128`   | How much memory the worker can use before it restarts.                                                                                                                                                  |
+| **Job Timeout (seconds)** | `60`    | How long a single job can run before it times out. A job a worker has started is handed to another worker only 30 seconds after this, or after 15 minutes 30 seconds if that is longer. |
+| **Rest Time (seconds)**   | `0`     | How long to wait between jobs.                                                                                                                                                                          |
+| **Backoff (seconds)**     | `0`     | How long to wait before retrying a failed job.                                                                                                                                                          |
 
 ### Sessions
 
