@@ -81,6 +81,79 @@ The `handle` method of a Controller is the code that runs when someone visits yo
 
 :::
 
+### Streaming Responses
+
+From Flarum 2.1, a controller for work that takes a while can send its progress as it goes, such as a step finished or a line of output, with `Flarum\Http\EventStream`. The body is newline-delimited JSON, one event per line. Each event has its `type`, whatever data you send with it, and `ms`, the milliseconds since the stream began:
+
+```php
+use Closure;
+use Flarum\Http\EventStream;
+use Flarum\Http\RequestUtil;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+class ImportController implements RequestHandlerInterface
+{
+    public function __construct(
+        protected EventStream $events,
+        protected Importer $importer
+    ) {
+    }
+
+    public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        RequestUtil::getActor($request)->assertAdmin();
+
+        return $this->events->response(function (Closure $send) {
+            foreach ($this->importer->batches() as $batch) {
+                $send('imported', ['count' => $this->importer->import($batch)]);
+            }
+
+            $send('done');
+        });
+    }
+}
+```
+
+The callback runs as the response is sent, after the middleware has passed the request and the status has been sent. So a failure can't be an error response: send it as an event of your own, and end with an event saying the work is done, since a dropped connection looks just like a finished one. An exception the callback doesn't catch is reported like any other, and sent as `{"type": "error"}`.
+
+The response asks proxies not to hold it back, and Flarum stops PHP from doing so, but a server can still be set up to. The admin dashboard warns when it is: see [Responses held back](../troubleshoot.md#responses-held-back).
+
+In the browser, `app.request` gives the body only once it's complete. Read the stream with `flarum/common/utils/readEventStream` instead, which hands over each event as its line arrives. It's a chunk of its own, loaded the first time it's imported:
+
+```js
+const { default: readEventStream } = await import('flarum/common/utils/readEventStream');
+
+await readEventStream(app.forum.attribute('apiUrl') + '/acme/import', { method: 'POST' }, (event) => {
+  if (event.type === 'imported') this.count += event.count;
+  m.redraw();
+});
+```
+
+It takes the request's `method` and a `body`, sent as JSON, and sends the CSRF token. It resolves once the response has ended, and throws an `EventStreamRefusedError`, with the `status` and `errors`, when the server answers with an error before it starts streaming.
+
+### Letting Other Sites Frame a Route
+
+Forum and admin responses send `Content-Security-Policy: frame-ancestors 'self'`, or whatever the forum's [`headers.frameAncestors`](../config.md#framing-the-forum) setting says, so other sites can't show them in a frame. A route made to be framed on other sites sets its own value with the `FrameAncestors` extender, by frontend (`'forum'` or `'admin'`) and route name:
+
+```php
+use Flarum\Extend;
+
+return [
+    (new Extend\FrameAncestors('forum'))
+        ->route('acme.widget', '*')                                 // any site may frame it
+        ->route('acme.partner', "'self' https://partner.example")  // a CSP source list
+        ->route('acme.feed', false),                                // no header: framed as before 2.1
+];
+```
+
+The value replaces the forum's setting for that route, unless the forum has set it to `false`, which turns the header off everywhere. A route the admin picks as the forum's homepage passes its value on to `/`. To let any site frame a page, prefer `false` to `'*'`: `'*'` only allows `http:` and `https:` pages, and overrides an `X-Frame-Options` header the web server sends.
+
+A controller that sets its own `X-Frame-Options`, or a `Content-Security-Policy` with a `frame-ancestors` directive, keeps it: core doesn't add its own.
+
+The value applies to the page the route serves when it is loaded. If that page runs the forum app, links that the app follows inside the frame show other screens without loading them from the server, so those screens are framed under this route's value. Open such links in a new tab, as the Embed extension does, or serve a page that doesn't link into the rest of the forum.
+
 ### Route Parameters
 
 Sometimes you will need to capture segments of the URI within your route. You may do so by defining route parameters using the [FastRoute](https://github.com/nikic/FastRoute#defining-routes) syntax:
@@ -264,6 +337,19 @@ import Link from 'flarum/common/components/Link';
 // but is provided for flexibility: sometimes you might have links
 // that are conditionally internal or external.
 ```
+
+#### Is a link a forum page?
+
+Links you don't build yourself, such as ones an admin types into a setting, may point at a forum page or at something the frontend can't render: a file under `/assets`, the API, the admin panel, or a route that exists only on the server. `isForumRoute()` tells them apart, so you can route the first kind through Mithril and leave the rest to the browser:
+
+```js
+import isForumRoute from 'flarum/forum/utils/isForumRoute';
+
+isForumRoute('/d/123-hello'); // true
+isForumRoute('/assets/files/manual.pdf'); // false
+```
+
+It takes a path on the forum's own origin, base path included (a `URL`'s `pathname`), and ignores any query string or fragment. The forum's own base path is used unless you pass another as the second argument. Routes are read from `app.routes`, so extensions' routes count too: call it after the forum has booted. The default route's own address, such as `/all`, counts as the home page. Core's own handling of links in posts uses the same check.
 
 ## Content
 

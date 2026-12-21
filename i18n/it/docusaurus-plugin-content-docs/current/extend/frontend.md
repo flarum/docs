@@ -264,6 +264,23 @@ Dovresti sviluppare estensioni con la modalit� di debug \*\* attiva \*\* in `c
 
 :::
 
+### Service Worker
+
+From Flarum 2.1, the forum has a service worker at `/sw`, which shows an offline page when the forum can't be reached. A browser keeps only one service worker for the forum, so core and every extension share it. To run code in it, for example to show push notifications, add a script with the `ServiceWorker` extender rather than registering a worker of your own at the forum's scope, which core's replaces whenever it is on:
+
+```php
+use Flarum\Extend;
+
+return [
+    (new Extend\ServiceWorker())
+        ->js(__DIR__.'/js/dist/sw.js'),
+];
+```
+
+Each script is served at `/sw/{part}` and loaded with `importScripts()` after core's, wrapped in a function of its own, so it can't be a module. A script that throws or doesn't parse only stops itself: core's and other extensions' keep running. Core's script answers page loads to show the offline page, so yours shouldn't answer them too.
+
+The forum registers the worker, in a secure context (a forum served over HTTPS, or from `localhost`), while [opening as an app](theme.md#opening-as-an-app) is on or an extension has added a script. Otherwise, `/sw` serves a worker that removes itself.
+
 ## Cambiare la UI Parte 1
 
 L'interfaccia di Flarum è costruita utilizzando un framework JavaScript chiamato [Mithril.js](https://mithril.js.org/). Se hai familiarità con [React](https://reactjs.org), te ne accorgerai in un attimo. Ma se non hai familiarità con alcun framework JavaScript, ti suggeriamo di passare attraverso un [tutorial](https://mithril.js.org/simple-application.html) per capirne i fondamenti prima di procedere.

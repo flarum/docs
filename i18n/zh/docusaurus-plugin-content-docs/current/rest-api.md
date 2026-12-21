@@ -73,11 +73,11 @@ HTTP/1.1 200 OK
 }
 ```
 
-我们目前存在 3 种令牌类型，其中 2 种可以通过 REST API 创建。
+Flarum has three token types of its own, and extensions can add more.
 
 - `session` tokens expire after 1h of inactivity. 这是默认的令牌类型。
 - `session_remember` tokens expire after 5 years of inactivity. They can be obtained by specifying `remember=1` in the request attributes.
-- `developer` tokens never expire. 目前只可通过数据库手动创建这种令牌。
+- `developer` tokens never expire. Members whose group has the **Create access token** permission can create them on their **Security** page, or with `POST /api/access-tokens` and a `title` attribute. `GET /api/access-tokens` lists the user's tokens.
 
 **Logging out deletes only the access token used by that session.** A global logout (`POST /logout` with `?global=1`), and changing the user's password, delete _all_ of the user's access tokens — including `developer` tokens.
 

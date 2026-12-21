@@ -119,6 +119,21 @@ Questo perché la logica dello scoper di alto livello dovrebbe vincolare la quer
 
 Vedi come le istruzioni di primo livello sono l'equivalente di `where`, ma le loro sotto-istruzioni sono `orWhere` che aggiungono eccezioni a tali regole generali?
 
+### Discussion abilities core asks for
+
+Core's `view` scoper for discussions calls `whereVisibleTo` with these abilities, so extensions can add exceptions to its rules:
+
+| Ability       | Rule it adds exceptions to                                                         | Skipped when the actor has |
+| ------------- | ---------------------------------------------------------------------------------- | -------------------------- |
+| `viewPrivate` | Private discussions are hidden.                                    |                            |
+| `hide`        | Hidden discussions are hidden, except from their author.           | `discussion.hide`          |
+| `editPosts`   | Discussions with no comments are hidden, except from their author. | `discussion.editPosts`     |
+| `viewEmpty`   | Discussions with no comments are hidden, except from their author. | `discussion.editPosts`     |
+
+`viewEmpty` is for discussions that have comments the comment count leaves out, such as private ones. Approval uses it to show a private discussion whose comments are all awaiting approval to the users who can approve them. Its scopers should use `orWhere`, like other `view*` abilities, and read the posts' own columns rather than calling `whereVisibleTo` on posts: post scopers call discussion scopers in turn, and deep nesting overflows the parser stack of SQLite before 3.46.1.
+
+`hide` and `editPosts` don't start with `view`, so global scopers (`scopeAll`) run for them too. Whatever a global scoper adds there widens what users see instead of narrowing it, so a global scoper should leave alone the abilities it doesn't handle.
+
 ### Esempi Di Scoper Personalizzati
 
 Diamo un'occhiata ad alcuni esempi tratti da [Flarum Tags](https://github.com/flarum/tags/blob/master/src/Access).
@@ -156,7 +171,6 @@ ed uno globale per il modelle `Discussion`:
 
 namespace Flarum\Tags\Access;
 
-use Flarum\Tags\Tag;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -171,49 +185,30 @@ class ScopeDiscussionVisibilityForAbility
     {
         // Automatic scoping should be applied to the global `view` ability,
         // and to arbitrary abilities that aren't subqueries of `view`.
-        // Per esempio, se vogliamo discutere l'ambito dove l'utente può
-        // modificare i post, questo dovrebbe essere applicato.
-        // Ma se stiamo espandendo una restrizione di `view` (ad esempio,
-        // `viewPrivate`), non dovremmo applicare nuovamente questa interrogazione.
+        // For example, if we want to scope discussions where the user can
+        // edit posts, this should apply.
+        // But if we are expanding a restriction of `view` (for example,
+        // `viewPrivate`), we shouldn't apply this query again.
         if (substr($ability, 0, 4) === 'view' && $ability !== 'view') {
             return;
         }
 
-        // Evita un loop.
+        // Avoid an infinite recursive loop.
         if (Str::endsWith($ability, 'InRestrictedTags')) {
             return;
         }
 
-        // `view` è un caso speciale in cui la stringa di autorizzazione è rappresentata da `viewForum`.
+        // `view` is a special case where the permission string is represented by `viewForum`.
         $permission = $ability === 'view' ? 'viewForum' : $ability;
 
-        // Limita le discussioni in cui gli utenti non hanno i permessi necessari in tutti i tag.
-        // We use a double notIn instead of a doubleIn because the permission must be present in ALL tags,
-        // not just one.
-        $query->dove(funzione ($query) use ($actor, $permission) {
-            $query
-                ->doveNotIn('discussioni. d', function ($query) use ($actor, $permission) {
-                    return $query->select('discussion_id')
-                        ->from('discussion_tag')
-                        ->whereNotIn('tag_id', function ($query) use ($actor, $permission) {
-                            Tag::query()->setQuery($query->from('tags'))->whereHasPermission($actor, $permission)->select('tags. d');
-                        });
-                })
-                ->oDove(funzione ($query) utilizzare ($actor, $permission) {
-                    // Permetti alle estensioni un modo per sovrascrivere l'ambito per qualsiasi permesso.
-                    $query->whereVisibleTo($actor, "${permission}InRestrictedTags")
-                };
-        };
-
-        // Nascondi le discussioni senza tag se l'utente non ha il permesso globale.
-        if (! $actor->hasPermission($permission)) {
-            $query->has('tags');
-        }
+        // Only return discussions whose tags give the actor `$permission`,
+        // plus whatever `{$permission}InRestrictedTags` scopers add.
+        // See the Tags extension's source for the full query.
     }
 }
 ```
 
-Nota che, come accennato in precedenza, non lo eseguiamo per le abilità che iniziano con `view`, poiché queste sono gestite dai loro scoper dedicati.
+Nota che, come accennato in precedenza, non lo eseguiamo per le abilità che iniziano con `view`, poiché queste sono gestite dai loro scoper dedicati. Which discussions it returns for each ability is described in [Tags: how tag permissions are checked](tags.md#how-tag-permissions-are-checked).
 
 E infine, uno scoper per l'abilità `viewPrivate` (questo è un esempio falso, non tratto da tags):
 

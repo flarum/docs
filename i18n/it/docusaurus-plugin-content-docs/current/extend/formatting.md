@@ -10,6 +10,7 @@ Puoi configurare l'istanza di TextFormatter `Configurator`, così come eseguire 
 
 ```php
 use Flarum\Extend;
+use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use s9e\TextFormatter\Configurator;
 use s9e\TextFormatter\Parser;
@@ -17,26 +18,55 @@ use s9e\TextFormatter\Renderer;
 
 return [
     (new Extend\Formatter)
-        // Aggiungi la configurazione del formattatore di testo personalizzato
+        // Add custom text formatter configuration
         ->configure(function (Configurator $config) {
             $config->BBCodes->addFromRepository('B');
         })
-        // Modifica il testo grezzo prima che venga analizzato.
-        // Questa callback dovrebbe restituire il testo modificato.
+        // Modify raw text before it is parsed.
+        // This callback should return the modified text.
         ->parse(function (Parser $parser, $context, $text) {
-            // logica personalizzata qui
+            // custom logic here
             return $newText;
         })
-        //Modificare l'XML di cui eseguire il rendering.
-        // il suo callback dovrebbe restituire il nuovo XML.
-        // Ad esempio, nell'estensione menzioni, viene utilizzato per
-        // fornire il nome utente e il nome visualizzato dell'utente menzionato.
-        // Assicurati che l'ultimo argomento $request sia annullabile (o omesso completamente).
+        // Modify the XML to be rendered before rendering.
+        // This callback should return the new XML.
+        // For example, in the mentions extension, this is used to
+        // provide the username and display name of the user being mentioned.
+        // Make sure that the last $request argument is nullable (or omitted entirely).
         ->render(function (Renderer $renderer, $context, $xml, Request $request = null) {
-            // logica personalizzata qui
+            // custom logic here
+            return $newXml;
+        })
+        // Modify the XML before it is turned back into the text the user wrote.
+        // This callback should return the new XML.
+        // From Flarum 2.1, $viewer is the user the text will be shown to, such as
+        // the recipient of a plain text email, so you can leave out what they can't
+        // see. It is null when the text is going to be edited: leave it complete.
+        // Make sure that the last $viewer argument is nullable (or omitted entirely).
+        ->unparse(function ($context, $xml, ?User $viewer = null) {
+            // custom logic here
             return $newXml;
         })
 ];
 ```
 
 Una buona conoscenza di TextFormatter, ti consentirà di ottenere molti risultati, dalle semplici aggiunte di tag BBCode a compiti di formattazione più complessi come l'estensione \*\* Mentions \*\* di Flarum.
+
+## Changing post HTML in the browser
+
+Formatting on the backend is the right place for most changes, as the HTML is rendered once and cached. When you must change a post's HTML in the browser instead, for example to wrap its images for a lightbox, from Flarum 2.1 you can override the `contentHtml()` method of `flarum/forum/components/Comment`. It returns the HTML that the post body renders, so [`override`](frontend.md#extend-and-override) it and transform the original; `extend` can't change a return value:
+
+```js
+import { override } from 'flarum/common/extend';
+import Comment from 'flarum/forum/components/Comment';
+
+override(Comment.prototype, 'contentHtml', function (original) {
+  return original().replace(/<img /g, '<img loading="lazy" ');
+});
+```
+
+`this.attrs.post` is the model being rendered: the `Post` in a discussion, or the message in the [Messages](../extensions/messages.md) extension. It may be missing when another extension renders a `Comment` without it.
+
+Keep the override fast and return the same HTML for the same input, as posts rebuild their HTML when their state changes. The result is rendered as trusted HTML, so it must be safe. If the override throws, the original HTML is shown. Search highlighting is applied after it, and it isn't called while the post is being edited. Scripts in the HTML, such as TextFormatter's syntax highlighting, run again whenever the rendered HTML changes.
+
+It doesn't affect the composer's preview, plain-text excerpts, or the HTML that the server renders for visitors without JavaScript.

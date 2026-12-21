@@ -36,6 +36,8 @@ On the page where the discussion should appear, add an iframe pointing at that a
 </script>
 ```
 
+Any site can frame embed addresses, whatever the forum's [`headers.frameAncestors`](../config.md#framing-the-forum) setting says: they send no `frame-ancestors` header. That setting covers the rest of the forum, which only the forum itself may frame by default.
+
 Use version 4 of iframe-resizer, which is the version the extension uses inside the iframe. Without the script, the iframe keeps whatever height you give it, and readers have to scroll inside it.
 
 To embed several discussions on one page, give each iframe its own `id`, or a shared class, and pass that selector to `iFrameResize`.

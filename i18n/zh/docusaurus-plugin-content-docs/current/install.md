@@ -20,6 +20,8 @@ Feel free to give Flarum a spin on one of our [demonstration forums](https://dis
   - PostgreSQL 10.0+ (pdo\_pgsql)
 
   Before Flarum 2.0.2, the installer also asks for pdo\_mysql whichever database you use.
+
+  On PostgreSQL, create the database with a UTF-8 locale (an `LC_CTYPE` such as `en_US.UTF-8` or `C.UTF-8`). With the `C` or `POSIX` locale, search ignores upper and lower case for ASCII letters only, so `über` doesn't find `Über`.
 - **SSH (命令行) 访问权限**来运行潜在必要的软件维护命令和 Composer (如果您打算使用命令行来安装和管理 Flarum 扩展)
 
 :::tip Recommended database versions

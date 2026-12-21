@@ -34,7 +34,7 @@ These text emoticons are shown as emoji:
 
 ## How emoji are displayed
 
-Posts store emoji as ordinary characters. When a post is shown, each emoji is swapped for a Twemoji image, loaded from a CDN. The images are loaded lazily, as they scroll into view.
+Posts store emoji as ordinary characters. When a post is shown, each emoji is swapped for a Twemoji image, loaded from a CDN, except in code blocks and inline code, where emoji stay as typed. The images are loaded lazily, as they scroll into view.
 
 If the extension is disabled, emoji characters stay in posts, and readers see them in their device's own emoji style. Emoticons go back to being shown as typed, such as `:)`. Enable the extension again and they are shown as emoji.
 

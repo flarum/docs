@@ -79,11 +79,11 @@ HTTP/1.1 200 OK
 }
 ```
 
-Hiện tại, 3 loại mã thông báo tồn tại, mặc dù chỉ có 2 loại có thể được tạo thông qua REST API.
+Flarum has three token types of its own, and extensions can add more.
 
 - `session` tokens expire after 1h of inactivity. Đây là loại mã token mặc định.
 - `session_remember` tokens expire after 5 years of inactivity. They can be obtained by specifying `remember=1` in the request attributes.
-- `developer` tokens never expire. Chúng chỉ có thể được tạo thủ công trong cơ sở dữ liệu vào lúc này.
+- `developer` tokens never expire. Members whose group has the **Create access token** permission can create them on their **Security** page, or with `POST /api/access-tokens` and a `title` attribute. `GET /api/access-tokens` lists the user's tokens.
 
 **Logging out deletes only the access token used by that session.** A global logout (`POST /logout` with `?global=1`), and changing the user's password, delete _all_ of the user's access tokens — including `developer` tokens.
 

@@ -44,6 +44,8 @@ if ('some-extension-id' in flarum.extensions) {
 }
 ```
 
+If you only need to add extenders when extension B is enabled, and your extension requires Flarum 2.1, use the frontend [`Conditional` extender](settings.md#in-the-frontend) in your `extend.ts` instead.
+
 Nel backend, dovrai iniettare un'istanza di `Flarum\Extension\ExtensionManager`e usare il metodo `isEnabled()`. Per esempio:
 
 ```php

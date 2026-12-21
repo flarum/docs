@@ -183,6 +183,34 @@ You can use the following blade components:
 - `mail::html.information`: The HTML template for informational emails. Use this when your notification is a type that cannot be disabled by the user. For example, the suspensions extension uses this for suspension emails.
 - `mail::plain.information`: The plain text template for informational emails. Use this when your notification is a type that cannot be disabled by the user. For example, the suspensions extension uses this for suspension emails.
 
+The footer of the notification template tells the recipient which type of notification the email is for. From Flarum 2.1, it names the type with the translation `core.email.notification.types.<type>`, in the recipient's language, where `<type>` is what your blueprint's `getType()` returns. Add it to your extension's locale file:
+
+```yaml
+core:
+  email:
+    notification:
+      types:
+        postMentioned: Replies to your posts
+```
+
+A type without a name is left out of the footer. Your views receive the name as `$typeName` (`null` when there is none), beside the type key as `$type`.
+
+##### Showing a post in an email
+
+A post can mention groups, tags and discussions that only some members can see. From Flarum 2.1, posts and private messages have two methods that show their content as a given user sees it. Your views receive the recipient as `$user`:
+
+```php
+{{-- In the HTML view --}}
+{!! $blueprint->post->formatContentFor($user) !!}
+
+{{-- In the plain text view --}}
+{!! $blueprint->post->getContentFor($user) !!}
+```
+
+Don't use `formatContent()` or `content` for this. Without a request, `formatContent()` renders the post as a guest, so recipients don't see the names of hidden groups or restricted tags they have access to. `content` is the source the author wrote, whoever is reading it.
+
+A model of your own has both methods if it uses the `Flarum\Formatter\HasFormattedContent` trait.
+
 ### Driver di notifica
 
 Oltre a registrare i tipi di notifica, possiamo anche aggiungere nuovi driver accanto a quelli predefiniti `alert` e `email`.
@@ -337,6 +365,38 @@ app.initializers.add('flarum-likes', () => {
 
 Aggiungi semplicemente il nome della tua notifica (dal progetto), un'icona che desideri mostrare e una descrizione della notifica e il gioco è fatto!
 
+### Grouping Notifications
+
+The notification list groups notifications by the discussion they're about, with the discussion's title as the group's header. Flarum finds the discussion from the notification's subject: the subject itself if it is a discussion, or else its `discussion()` relationship, as for a post. Notifications that aren't about a discussion are listed together under the forum's title.
+
+If your notifications aren't about a discussion, you can give them a group of their own with the `Notification` extender's `group()` method, in your forum `extend.js`:
+
+```js
+import Extend from 'flarum/common/extenders';
+import app from 'flarum/forum/app';
+
+import BadgeAwardedNotification from './components/BadgeAwardedNotification';
+
+export default [
+  new Extend.Notification()
+    .add('badgeAwarded', BadgeAwardedNotification)
+    .group('badgeAwarded', (notification) => ({
+      key: 'acme-badges:awards',
+      label: app.translator.trans('acme-badges.forum.notifications.group_label'),
+      href: app.route('user.badges', { username: app.session.user.slug() }),
+    })),
+];
+```
+
+The function is called with each notification of that type when the list is drawn, and returns its group:
+
+- `key`: notifications whose groups have the same key are listed together, even when they are of different types. As with discussions, this applies within each page of notifications the list loads. Prefix the key with your extension's ID (`acme-badges:awards`), unless you mean to share a group with another extension.
+- `label`: the group's header, as text or as a component.
+- `href` (optional): where the header links to: a forum path from `app.route()`, or a full URL to leave the forum. Without it, the header isn't a link.
+- `badges` (optional): badges shown before the label.
+
+Return `null` to list a notification with its discussion as usual, for example when only some of your notifications need a group of their own.
+
 ## Inviare Notifiche
 
 _I dati non appaiono solo magicamente nel database_
@@ -403,6 +463,32 @@ class SendNotificationWhenPostIsLiked
     }
 }
 ```
+
+The unread and new notification counts shown to each user are cached. `notify()` and the syncer forget them for the users they change. If you change which notifications count for a user some other way, such as updating `is_deleted` with a query of your own, call `Notification::forgetCachedCounts()` with the IDs of the users affected:
+
+```php
+use Flarum\Notification\Notification;
+
+Notification::forgetCachedCounts([$user->id]);
+```
+
+### One Notification per Action
+
+One action can make several extensions notify the same user: a reply in a discussion they follow that also mentions them, for example. Replying, editing or approving a post and starting a discussion through the API therefore run in a notification scope, and within it each user gets at most one notification per channel (one alert, one email). The first notification sent to them in the scope wins; the others are left out. Only notification types the user has turned on for a channel count, so a type they muted can't take the place of one they want.
+
+The scope travels with jobs queued while it is open, so notifications sent from your own queued jobs are covered too, on every queue driver. You don't need to do anything for the actions above.
+
+To give an action of your own the same limit, run it in a scope:
+
+```php
+use Flarum\Notification\NotificationScope;
+
+NotificationScope::run(function () {
+    // Dispatch the events, or queue the jobs, that send its notifications.
+});
+```
+
+`NotificationSyncer::onePerUser()` is deprecated: use `NotificationScope::run()`.
 
 **Fantastico!** Ora puoi spammare gli utenti con aggiornamenti sugli eventi del forum!
 

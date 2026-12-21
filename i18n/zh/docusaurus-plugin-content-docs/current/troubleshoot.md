@@ -54,3 +54,14 @@ Copy any messages to a text file and jot down a few notes about _when_ the error
 竭尽所能收集相关问题的所有信息后，您就可以提交错误报告了。请按照 [报告错误](bugs.md) 上的说明进行操作。
 
 如果您在提交报告后有发现新的情况，请添加到您的原始帖子底部。倘若您已经自行解决了问题，也最好提交一份报告，说不定能帮助到遇到同样问题的其他用户。如果您找到了临时的解决办法，也请告诉我们。
+
+## Responses held back
+
+From Flarum 2.1, some responses reach the browser as they're written, so that it can show progress along the way, such as each step of clearing the cache. Once per browser session, the admin dashboard checks whether they do, and shows a **Responses held back** warning when the server holds them back and sends them only once they're complete. Things still work, but their progress only shows at the end. Select **Check Again** after changing your setup.
+
+Turn off buffering for the forum wherever it's on:
+
+- PHP's `output_buffering` or `zlib.output_compression`. Flarum turns `zlib.output_compression` off and closes empty output buffers for these responses itself, but can't undo one that already holds output.
+- Apache's `mod_deflate`, which Flarum turns off for these responses itself only when PHP runs as an Apache module. For PHP-FPM behind `mod_proxy_fcgi`, set `flushpackets=on`.
+- nginx's `fastcgi_buffering` or `proxy_buffering`. Flarum sends `X-Accel-Buffering: no` with these responses, which asks nginx not to buffer them.
+- A proxy or CDN in front of the site. Flarum sends `Cache-Control: no-cache, no-transform` with these responses, but a proxy may still buffer them.
