@@ -141,6 +141,53 @@ $ flarum-cli make frontend modal
 
 :::
 
+### Focus
+
+When a modal opens, focus moves into it and stays there until it closes, then goes back to whatever had it before. By default the first focusable element gets it, which is usually the close button. To start somewhere else, mark that element with `data-autofocus`:
+
+```jsx
+<Button className="Button" data-autofocus onclick={() => this.hide()}>
+  {app.translator.trans('acme.forum.cancel_button')}
+</Button>
+```
+
+Don't move focus yourself in `oncreate` or `onready`: focus would then go back to that element when the modal closes, rather than to what opened it.
+
+### Confirmation dialogs
+
+To ask the user to confirm an action, use `app.confirm()` rather than the browser's `confirm()`. It shows a themed dialog and returns a promise that resolves with the answer:
+
+```js
+const confirmed = await app.confirm({
+  message: app.translator.trans('acme.forum.delete_confirmation'),
+  confirmText: app.translator.trans('acme.forum.delete_button'),
+  danger: true,
+});
+
+if (!confirmed) return;
+```
+
+It takes these options:
+
+| Option        | Descrizione                                                                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`     | The question, or what will happen if the user confirms. Required.                                                                            |
+| `title`       | A heading. Without one, the dialog shows only the message.                                                                                   |
+| `details`     | Anything to show under the message, such as a list of what will change.                                                                                      |
+| `confirmText` | The confirm button's label. Name the action ("Delete", "Revoke") rather than "OK". Defaults to "Confirm". |
+| `cancelText`  | The cancel button's label. Defaults to "Cancel".                                                                                             |
+| `danger`      | Styles the confirm button as destructive.                                                                                                                    |
+
+All of them accept Mithril children, so pass a translation directly, without `extractText()`.
+
+A few things to know:
+
+- The promise resolves `true` only when the user presses the confirm button. Cancel, Escape, a click on the backdrop, the close button, or anything else that closes the dialog (such as a page change) resolves `false`.
+- It opens on top of any modal that is already open, so you can confirm from inside your own modal. It resolves only once it has closed, so your modal can call `this.hide()` straight after.
+- Cancel has the first focus, so pressing Enter doesn't confirm by accident.
+- On phones, it shows as a sheet at the bottom of the screen.
+- Its component, `flarum/common/components/ConfirmModal`, is [code split](code-splitting.md). Use `app.confirm()` rather than showing the component yourself.
+
 ## Composer
 
 Poiché Flarum è un forum, abbiamo bisogno di strumenti per consentire agli utenti di creare e modificare post e discussioni. Flarum realizza questo attraverso il componente composer.
@@ -149,11 +196,22 @@ The composer is managed by a global instance of [`ComposerState`](https://api.do
 
 - `app.composer.load(componentClass, attrs)` caricherà un nuovo tipo di compositore. Se un compositore è già attivo, verrà sostituito.
 - `app.composer.show()` mostrerà il compositore se è attualmente nascosto.
-- `app.composer.close()` chiuderà e ripristinerà il compositore dopo aver confermato con l'utente.
+- `app.composer.close()` will close and reset the composer, after confirming with the user if they would lose what they wrote. It returns a promise that resolves once the user has answered. When there is nothing to lose, the composer is closed by the time `close()` returns.
 - `app.composer.hide()` chiuderà e ripristinerà il compositore senza confermare con l'utente.
 - `app.composer.bodyMatches(componentClass, attrs)` controllerà se il compositore attualmente attivo è di un certo tipo, e se i suoi attributi corrispondono agli attributi forniti opzionalmente.
 
 L'elenco completo dei metodi pubblici è documentato nei documenti API in alto.
+
+A composer body says when closing it would lose something with `app.composer.preventClosingWhen(callback, message)`. When `callback()` returns `true`, `close()` and `load()` ask with [`app.confirm()`](#confirmation-dialogs), showing `message`, before going ahead. `ComposerBody` does this for you through its `confirmExit` attribute. To ask yourself, for example before leaving a page, call `app.composer.confirmExit()`: it resolves `true` if the composer may close, asking first only when there is something to lose.
+
+Extensions can change when and how the composer asks by extending these `ComposerState` methods (for example with `override()` from `flarum/common/extend`):
+
+- `hasUnsavedChanges()`: whether closing would lose the user's content. By default, what the `preventClosingWhen()` callback returns. An extension that keeps the content elsewhere, such as in a saved draft, can return only what is still unsaved. `ComposerBody` also asks it before the browser leaves the page.
+- `needsExitConfirmation()`: whether to ask at all. By default, when the composer is visible and `hasUnsavedChanges()` is true. `close()`, `load()` and `confirmExit()` all check it.
+- `exitConfirmationMessage()`: what the dialog says. By default, the `preventClosingWhen()` message.
+- `confirmExit()`: asks the user and resolves whether the composer may close. Override it to ask something different or extra.
+
+`app.composer.isConfirmingExit()` is `true` while the dialog `confirmExit()` opened is waiting for an answer. Unlike the browser's `confirm()`, `app.confirm()` doesn't pause timers, so work running on a timer, such as autosaving, can check it to wait until the user has answered.
 
 Poiché il compositore può essere utilizzato per varie azioni (avviare una discussione, modificare un post, rispondere a una discussione, ecc.), I suoi campi possono variare a seconda dell'utilizzo.
 Questo viene fatto suddividendo il codice per ogni utilizzo in una sottoclasse di `flarum/components/ComposerBody`. Questa classe di componenti deve essere fornita durante il caricamento di un compositore.
