@@ -10,6 +10,7 @@ You can configure the TextFormatter `Configurator` instance, as well as run cust
 
 ```php
 use Flarum\Extend;
+use Flarum\User\User;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use s9e\TextFormatter\Configurator;
 use s9e\TextFormatter\Parser;
@@ -36,7 +37,36 @@ return [
             // custom logic here
             return $newXml;
         })
+        // Modify the XML before it is turned back into the text the user wrote.
+        // This callback should return the new XML.
+        // From Flarum 2.1, $viewer is the user the text will be shown to, such as
+        // the recipient of a plain text email, so you can leave out what they can't
+        // see. It is null when the text is going to be edited: leave it complete.
+        // Make sure that the last $viewer argument is nullable (or omitted entirely).
+        ->unparse(function ($context, $xml, ?User $viewer = null) {
+            // custom logic here
+            return $newXml;
+        })
 ];
 ```
 
 With a good understanding of TextFormatter, this will allow you to achieve anything from simple BBCode tag additions to more complex formatting tasks like Flarum's **Mentions** extension.
+
+## Changing post HTML in the browser
+
+Formatting on the backend is the right place for most changes, as the HTML is rendered once and cached. When you must change a post's HTML in the browser instead, for example to wrap its images for a lightbox, from Flarum 2.1 you can override the `contentHtml()` method of `flarum/forum/components/Comment`. It returns the HTML that the post body renders, so [`override`](frontend.md#extend-and-override) it and transform the original; `extend` can't change a return value:
+
+```js
+import { override } from 'flarum/common/extend';
+import Comment from 'flarum/forum/components/Comment';
+
+override(Comment.prototype, 'contentHtml', function (original) {
+  return original().replace(/<img /g, '<img loading="lazy" ');
+});
+```
+
+`this.attrs.post` is the model being rendered: the `Post` in a discussion, or the message in the [Messages](../extensions/messages.md) extension. It may be missing when another extension renders a `Comment` without it.
+
+Keep the override fast and return the same HTML for the same input, as posts rebuild their HTML when their state changes. The result is rendered as trusted HTML, so it must be safe. If the override throws, the original HTML is shown. Search highlighting is applied after it, and it isn't called while the post is being edited. Scripts in the HTML, such as TextFormatter's syntax highlighting, run again whenever the rendered HTML changes.
+
+It doesn't affect the composer's preview, plain-text excerpts, or the HTML that the server renders for visitors without JavaScript.
