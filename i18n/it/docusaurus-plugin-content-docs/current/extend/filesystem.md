@@ -7,7 +7,7 @@ Le estensioni possono utilizzare le utilità fornite da Flarum per le proprie in
 ## Dischi
 
 I dischi **del filesystem** rappresentano le posizioni di archiviazione e sono supportati da driver di archiviazione, che approfondiremo più tardi.
-Flarum core ha 2 dischi: `flarum-assets` e `flarum-avatars`.
+Flarum core has 3 disks: `flarum-assets`, `flarum-avatars` and, from Flarum 2.1, `flarum-icons`, which holds the [icon images](models.md#icon-images) of groups and tags.
 
 ### Utilizzo dei dischi esistenti
 
