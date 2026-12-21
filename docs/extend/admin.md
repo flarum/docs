@@ -135,6 +135,37 @@ export default [
 ];
 ```
 
+#### Showing a Setting Only When It Applies
+
+From Flarum 2.1.1, a setting object can take `visibleWhen`, a function that's given the page and returns whether to show the setting. It can read other settings' current values, including ones the admin has changed but not saved yet, with `page.setting(key)()`:
+
+```js
+import Extend from 'flarum/common/extenders';
+import app from 'flarum/admin/app';
+
+export default [
+  new Extend.Admin()
+    .setting(() => ({
+      setting: 'acme-interstellar.fuel_type',
+      label: app.translator.trans('acme-interstellar.admin.fuel_type_label', {}, true),
+      type: 'select',
+      options: { LOH: 'Liquid Fuel', RDX: 'Solid Fuel' },
+      default: 'LOH',
+    }))
+    .setting(() => ({
+      setting: 'acme-interstellar.booster_count',
+      label: app.translator.trans('acme-interstellar.admin.booster_count_label', {}, true),
+      type: 'number',
+      // Only solid fuel uses boosters.
+      visibleWhen: (page) => page.setting('acme-interstellar.fuel_type')() === 'RDX',
+    })),
+];
+```
+
+A hidden setting is still listed in [Reset settings](#reset-settings-button) and found by [admin search](#admin-search). A [section](#sections-and-tabs) whose settings are all hidden is left out, and comes back when one of them is shown. `replaceSetting()` keeps the original setting's `visibleWhen` unless the replacement gives its own.
+
+Prefer `visibleWhen` to a custom setting callback that returns nothing: a callback's setting isn't reset or found by search.
+
 If you want to add something to the settings like some extra text or a more complicated input, you can also pass a callback as the first argument that returns JSX. This callback will be executed in the context of [`ExtensionPage`](https://api.docs.flarum.org/js/2.x/classes/flarum.admin_components_extensionpage.extensionpage) and setting values will not be automatically serialized.
 
 ```js
