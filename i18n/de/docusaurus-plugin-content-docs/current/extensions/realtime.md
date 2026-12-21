@@ -195,6 +195,16 @@ The extension adds two permissions on the **Permissions** page of the admin pane
 | **View who is typing**                      | View     | See the typing indicator in a discussion. It can be given to guests, and with [Tags](tags.md) it can be granted per [restricted tag](tags.md#restricting-tags). |
 | **See who is typing anywhere on the forum** | Moderate | See typing across the whole forum, for example in [Deck](deck.md#typing-activity)'s **Typing activity** column.                                                                 |
 
+## Private conversations
+
+With [Messages](messages.md), private conversations update live too: new messages, edits, likes and read receipts arrive as they happen, and members see when the others are typing. The Messages page lists [everything that updates](messages.md#working-with-other-extensions).
+
+- Updates go to whoever is in the conversation at that moment: the members it was sent to, and the current members of any group it was sent to. Someone who leaves the conversation, or leaves a group it was sent to and isn't in it another way, stops getting them straight away, even in a tab they already have open.
+- Every member of a conversation sees when the others are typing. The **Typing indicator** setting and the **View who is typing** permission apply only to discussions.
+- A member who hides their online status is shown typing only to the members who have **Always view user last seen time**. The others don't see them typing at all.
+
+Messages and Realtime 2.1 need each other at 2.1 or newer: Composer won't install either alongside an older version of the other.
+
 ## Sessions
 
 A member's live updates last only as long as the session they signed in with:
