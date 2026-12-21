@@ -1,18 +1,30 @@
 # 队列
 
-如果你刚刚开始，你将不需要队列。但一旦你达到一定的比额，你就不能没有一个比额表。
+Many tasks, or _jobs_, don't need to happen while a visitor waits for a page. Sending notification emails is the most common: Flarum Subscriptions, Friends of Flarum Follow Tags and IanM Follow Users are just a few extensions that send them. A queue lets the request hand those jobs off, and a separate process, a _worker_, runs them in the background.
 
-## 为什么我要关心？
+## Which queue should I use?
 
-未配置队列的 Flarum 安装将在用户请求时处理各种任务。这种任务的最好例子是电子邮件通知。 Flarum 订阅，Flarum 跟随标签的朋友和IanM 跟随用户只是触发新活动电子邮件通知的少数扩展。在这方面，由10个用户组成的社区可能并不是一个神秘的问题。然而，一旦您拥有数千个通知，这些通知很可能需要很长时间。 并影响您所在社区的用户之间的互动。
+| Forum                         | 队列                                                                      | What it needs                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Local development and testing | `sync`, the default                                                     | Nothing                                                                                               |
+| Small forums                  | `database`, built into Flarum                                           | The [scheduler](scheduler.md)'s cron job                                                              |
+| Medium forums                 | Redis, with [FoF Redis](https://github.com/FriendsOfFlarum/redis)       | A Redis-compatible server, such as Redis or Valkey, and a `php flarum queue:work` worker kept running |
+| Large and enterprise forums   | Horizon, with [FoF Horizon](https://github.com/FriendsOfFlarum/horizon) | FoF Redis, plus Horizon's supervised workers                                                          |
 
-要解决这个日益增加的负担，你可以运行一个队列。一个队列运行在您的服务器上，它不会与用户及其请求交互。然而，用户请求可以发送任务到队列。
+Every production forum should use at least the `database` queue. It is built into Flarum and needs only the cron job that the scheduler uses anyway.
 
-By default, Flarum uses the `sync` driver, which processes jobs immediately inline during the user's request — convenient, but it means the user waits for every job to complete before getting a response.
+### Why not `sync` in production?
+
+The `sync` driver runs every job immediately, inside the request that queued it. A member who posts a reply waits while Flarum sends an email to everyone following the discussion, and the request holds its database connection the whole time. As the forum grows, replies get slower, and on hosts that limit how many database connections can be open at once, the limit is reached sooner.
+
+That is why the admin dashboard warns when a forum uses `sync` with debug mode off: see [Dashboard warnings](#dashboard-warnings).
 
 ## How do I set up a queue?
 
-Since Flarum 2.x, the `database` queue driver is built into Flarum core — no additional extension is required. To enable it, set the `queue` driver to `database` in your `config.php`:
+Since Flarum 2.x, the `database` queue driver is built into Flarum core — no additional extension is required. It re-uses the [scheduler](scheduler.md) to process jobs: every minute, the scheduler starts a worker that runs the waiting jobs and then stops. From Flarum 2.1.1, only one such worker runs at a time: while one is still busy, later minutes leave it to finish. Each one stops taking new jobs after just under 5 minutes, so a fresh one starts at the next minute.
+
+1. Set up the scheduler's cron job first, as the [scheduler guide](scheduler.md) explains, so that it runs **every minute**. The admin dashboard's status widget shows the scheduler as **Active** once it has run.
+2. Then set the `queue` driver to `database` in your `config.php`:
 
 ```php
 'queue' => [
@@ -20,11 +32,13 @@ Since Flarum 2.x, the `database` queue driver is built into Flarum core — no a
 ],
 ```
 
-The database queue re-uses the [scheduler](scheduler.md) to process jobs, so you must have the scheduler configured to run **every minute** for it to work. See the [scheduler guide](scheduler.md) for setup instructions.
+Do it in this order: without the cron job, jobs wait in the queue and are never run, so emails are not sent. Jobs now run in the background, up to a minute after they are queued.
 
-### Going further than the database driver
+From Flarum 2.1.1, a job that a worker has started is handed to another worker only once it has had 15 minutes and 30 seconds, or 30 seconds longer than the **Job Timeout** set on the [Advanced page](admin.md#queue) if that is longer, in case its worker died. If you run workers yourself with a longer `--timeout`, raise the Job Timeout to match, or a job that is still running can be given to a second worker.
 
-For higher throughput than the database driver can sustain, two extensions build on top of Flarum's queue:
+### Redis and Horizon
+
+When a forum outgrows the database queue, two extensions build on top of Flarum's queue:
 
 - **[FoF Redis](https://github.com/FriendsOfFlarum/redis)** moves the queue (and, optionally, the cache, sessions and settings) onto a Redis-compatible server such as Redis or Valkey. Jobs are processed by the standard `php flarum queue:work` worker, but against Redis instead of the database — faster, and it keeps this load off your database. Failed jobs are kept in Redis too.
 - **[FoF Horizon](https://github.com/FriendsOfFlarum/horizon)** builds on FoF Redis (it requires it) and adds [Laravel Horizon](https://laravel.com/docs/horizon) on top: supervised, auto-balancing worker processes in place of a single `queue:work`, plus a full real-time dashboard showing throughput, wait times, job history, and per-queue metrics. It also enriches the admin queue widget with worker and status information. Choose Horizon when you're running at a scale where you want to tune worker pools per queue and watch the queue's health in detail.
@@ -42,6 +56,18 @@ Whenever a real queue driver is active (anything other than `sync`), the admin d
 The widget is not shown on the `sync` driver, because there is no queue to monitor — jobs run inline.
 
 Queue-backed extensions can enrich this widget. [FoF Horizon](https://github.com/FriendsOfFlarum/horizon), for example, adds worker-process, throughput and status tiles and links through to its full dashboard, all on the same card.
+
+## Dashboard warnings
+
+From Flarum 2.1.1, the admin dashboard warns about the queue when something needs your attention:
+
+- **Jobs run while visitors wait**: the forum uses the `sync` driver. The warning says whether Flarum has a recent record of the scheduler running, so you know whether to set up its cron job before switching to the `database` queue. It is not shown on the dashboard while debug mode is on, since that is usually a local install, but the [Advanced page](admin.md#queue) always shows it.
+- **Queued jobs are not being processed**: the forum uses the `database` driver, a job has been waiting for at least 5 minutes, and no queue worker is running. Set up or fix the scheduler's cron job, or the worker you run yourself.
+- **Queued jobs are falling behind**: the forum uses the `database` driver and a job has been waiting for at least 5 minutes, although a worker is running. The worker may be busy, or may not process that job's queue at all.
+
+Both warnings name the job's queue. The worker the scheduler starts only processes the `default` queue, so jobs that an extension routes to a [named queue](#named-queues) need a worker of their own. Otherwise, check `storage/logs` for errors from the worker. If the queue falls behind often, the forum may have outgrown the database queue: see [Which queue should I use?](#which-queue-should-i-use).
+
+A job counts from when it became due, so a job scheduled for later doesn't count while it waits for its time. Jobs on [paused queues](#pausing-a-queue) are left out. Every worker records that it is running, whether the scheduler, a process manager or `queue:listen` started it, and a worker busy with a long job counts as running until that job's timeout.
 
 ## Failed jobs
 
