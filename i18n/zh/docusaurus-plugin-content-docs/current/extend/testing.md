@@ -176,7 +176,7 @@ Flarum's integration test utils are contained in the `Flarum\Testing\integration
 
 - The `setting($key, $value)` method allows you to override settings before the app has booted. The <code>setting($key, $value)</code> method allows you to override settings before the app has booted. This is useful if your boot process has logic depending on settings (e.g. which driver to use for some system).
 - Similarly, the `config($key, $value)` method allows you to override config.php values before the app has booted. 您可以在配置数组中设置深嵌套值。
-- The `extension($extensionId)` method will take Flarum IDs of extensions to enable as arguments. 您的扩展应该总是在测试案例开始时用扩展的 ID 来调用这个扩展。 除非所涉测试案例的目标是确认某些存在的行为，而不需要您的扩展， 并比较您的扩展启用时的行为。 Your extension should always call this with your extension's ID at the start of test cases, unless the goal of the test case in question is to confirm some behavior present without your extension, and compare that to behavior when your extension is enabled. 请注意，您必须以合法的顺序列出它们。
+- The `extension($extensionId)` method will take Flarum IDs of extensions to enable as arguments. 您的扩展应该总是在测试案例开始时用扩展的 ID 来调用这个扩展。 除非所涉测试案例的目标是确认某些存在的行为，而不需要您的扩展， 并比较您的扩展启用时的行为。 If your extension is dependent on other extensions, make sure they are included in the composer.json `require` field (or `require-dev` for [optional dependencies](extending-extensions.md)), and also list their Flarum extension IDs when calling `extension()`. From Flarum 2.1, the order doesn't matter: the extensions are booted and enabled in dependency order, as on a real forum.
 - The `extend($extender)` method takes instances of extenders as arguments, and is useful for testing extenders introduced by your extension for other extensions to use.
 - The `prepareDatabase()` method allow you to pre-populate your database. 这可以包括添加用户、讨论、帖子、配置权限等。 Its argument is an associative array that maps table names to arrays of [record arrays](https://laravel.com/docs/12.x/queries#insert-statements).
 
@@ -531,6 +531,49 @@ class ConsoleTest extends ConsoleTestCase
     }
 }
 ```
+
+### Sharing backend test helpers
+
+Put reusable helpers in `src/Testing/` under your extension's normal PSR-4 namespace, for example `Acme\Reactions\Testing`. Keep concrete test cases in `tests/` and their namespace in `autoload-dev`.
+
+With the usual `"Acme\\Reactions\\": "src/"` mapping in `autoload`, Composer can load `Acme\Reactions\Testing\InteractsWithReactions` when another extension installs your package. Dependencies' `autoload-dev` mappings are not loaded. Files under `tests/` may also be excluded from release archives.
+
+Keep fixtures that a published helper reads alongside it, outside `tests/`, and resolve them relative to `__DIR__`. Check your release archive contains both the helper and its fixtures.
+
+Keep PHPUnit and `flarum/testing` in your extension's `require-dev`. Consumers must add their own development requirements; Composer does not install a dependency's development requirements:
+
+```bash
+composer require --dev acme/reactions flarum/testing
+```
+
+If your extension optionally integrates with the provider, this development requirement is sufficient for testing that integration. Set its minimum version to the release that introduced the helper. A runtime dependency is only needed when your extension requires the provider to operate.
+
+Publish helpers as supported PHP APIs: preserve their signatures within a major release, document setup and cleanup, and choose method names that compose with other testing traits. Call configuration helpers before booting the test application unless their documentation says otherwise. Restore any shared state your helper changes, including when a test fails.
+
+Traits and fakes can refer to PHPUnit assertions without requiring PHPUnit in production. A base class that extends a testing class requires the consumer's development dependencies to be installed before it is loaded. Production code, service discovery and preload scripts must not load those testing base classes.
+
+This layout uses Composer's existing autoloading and can be adopted by third-party extensions immediately; it does not require a Flarum 2.1 framework change. The bundled helpers listed below require the bundled package release that publishes them.
+
+#### Bundled backend helpers
+
+The bundled helper namespaces use `Flarum\<Package>\Testing`. Install the corresponding package and a compatible `flarum/testing` in `require-dev`.
+
+| Package                    | Helpers                                                                      | Purpose                                                                                                                                                                                                      |
+| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `flarum/ai`                | `InteractsWithAi`                                                            | [Configure test connections, features and permissions](ai.md#testing). Fake provider calls separately.                                                                       |
+| `flarum/akismet`           | `FakeAkismetProvider`                                                        | Fake spam classification and key verification.                                                                                                                                               |
+| `flarum/approval`          | `InteractsWithUnapprovedContent`                                             | Seed representative approved/unapproved content and provide authorization cases.                                                                                                             |
+| `flarum/audit`             | `InteractsWithAuditLog`, `BuildsAuditRequests`, `TestCase`                   | [Audit assertions, setup and optional guest-auth request support](audit.md#testing).                                                                                                         |
+| `flarum/gdpr`              | `InteractsWithGdpr`                                                          | [Construct a data type for an existing test user](gdpr.md#testing).                                                                                                                          |
+| `flarum/mcp`               | `InteractsWithMcp`, `IssuesOAuthTokens`, `McpTestCase`, `Fixtures` namespace | [Exercise JSON-RPC requests, sessions, tools and OAuth authorization](mcp.md#testing). `McpTestCase` enables MCP and OAuth Provider; the token trait is composed separately. |
+| `flarum/messages`          | `CapturesSentMail`                                                           | Capture sent mail with `captureSentMail()` and count recipients with `emailsTo()`.                                                                                                           |
+| `flarum/oauth-provider`    | `InteractsWithOAuth`, `CollectingLogger`                                     | Exercise OAuth flows and collect log records.                                                                                                                                                |
+| `flarum/extension-manager` | `EnglishTranslator`, `FakeHttp` in `Flarum\ExtensionManager\Testing`       | Translate test messages and fake extension-manager HTTP responses.                                                                                                                           |
+| `flarum/tags`              | `RetrievesRepresentativeTags`                                                | Return representative tag seed rows with `tags()`.                                                                                                                                           |
+
+MCP fault-injection fixtures are opt-in. Call `ThrowingTool::reset()` and `RecordingReporter::reset()` before configuring a test and again in teardown (including failure paths) to isolate their static state. Set `ThrowingTool::$throwFrom` after resetting it; inspect `RecordingReporter::$messages` before cleanup. These classes live in `Flarum\Mcp\Testing\Fixtures\Extend`.
+
+Core's shared helpers live in `flarum/testing`, including `Flarum\Testing\CompiledColors` for compiling core LESS colour fixtures. Existing core, Flags and Tags model factories remain in their `Factory` namespaces.
 
 ### Using Unit Tests
 
