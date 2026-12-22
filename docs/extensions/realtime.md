@@ -179,7 +179,7 @@ Find these on the extension's page in the admin panel.
 | --- | --- | --- |
 | **Typing indicator** | On | Shows, in a discussion, that other members are replying, to members with [**View who is typing**](#permissions). When off, typing is neither shown nor sent over the websocket. |
 | **Discussion list typing dots** | On | Shows a small icon on the discussion list next to any discussion guests can see that someone is replying in. No names are shown. |
-| **Discussion list typing dots in restricted tags** | Off | Also shows the icon for discussions in restricted tags, to members who can see those tags. Needs [Tags](tags.md). |
+| **Discussion list typing dots in restricted tags** | Off | Also shows the icon for discussions in restricted tags, to members who can see those tags. From Flarum 2.1.1, a discussion that only some of them can see, such as a hidden one or one that is also in another restricted tag, doesn't show the icon to any of them through that tag. Needs [Tags](tags.md). |
 | **DiscussionList updates** | On | When a discussion gets new activity, a button above the discussion list offers to show it, and the list updates by itself after the interval below. When off, the list only changes when it is reloaded. |
 | **Interval to automatically push new discussion activity** | `10` | In seconds. With `0`, the list never updates by itself: readers click the button to show the new activity. |
 | **Notification toast duration** | `10` | How many seconds a notification that arrives live stays on screen. `0` turns these pop-ups off. |
