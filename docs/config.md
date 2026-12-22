@@ -292,6 +292,14 @@ Flarum has a maintenance mode that can be enabled by setting the `offline` key i
 
 Low maintenance and safe mode can also be set on the admin panel's [Advanced page](admin.md#maintenance). While `config.php` sets a mode, it takes precedence over the one chosen there.
 
+#### During an update
+
+Between new Flarum files arriving and their database update finishing, Flarum can't serve the forum. Without maintenance mode, everyone gets the "Update Flarum" page, which asks for the database credentials to run the update.
+
+From Flarum 2.1.1, any maintenance mode keeps the maintenance page up for that time instead. To finish the update, run `php flarum migrate`, or open your forum's address with `?update` at the end (for example `https://example.com/?update`) to get the "Update Flarum" page. The [extension manager](extensions.md#extension-manager) finishes its own updates as before.
+
+Turn maintenance mode on before uploading the new files: once an update is waiting, the admin panel can't be reached to change it.
+
 ### FontAwesome
 
 By default Flarum uses the bundled FontAwesome Free v7 icons. These can be switched out to use either a CDN hosted icon bundle, or a custom kit. See the [FontAwesome](fontawesome.md) page for full details on each source.
