@@ -146,6 +146,7 @@ return [
 | `php-client-timeout` | `3` | Seconds before the backend gives up sending an event. |
 | `max-connections` | `1000` | Maximum concurrent connections. Lower it if the daemon is straining the server. |
 | `max-channels-per-connection` | `100` | Most channels a single connection may subscribe to. A real client needs only a handful, so this is a safety limit against a misbehaving or malicious client; raise it only if a legitimate use pushes a connection past it. |
+| `max-message-size` | `16` | Largest message a client may send to the daemon, in kilobytes. A client that sends more is disconnected. Raise it only if an extension sends larger client events. |
 | `app-key` | derived from your forum's host | Public key the browser and backend authenticate with. |
 | `app-secret` | a random secret, generated on install and stored in the forum's settings | Secret used for private channels and for sending events. Never sent to the browser. |
 
