@@ -816,6 +816,48 @@ expect(alert).not.toHaveElement('button.Alert-dismiss');
 
 For more information, check out the [Jest docs](https://jestjs.io/docs/using-matchers). For example you may need to check how to [mock functions](https://jestjs.io/docs/mock-functions), or how to use `beforeEach` and `afterEach` to set up and tear down tests.
 
+### Importing Other Extensions
+
+:::info
+
+This needs `@flarum/jest-config` 2.2.0 or newer.
+
+:::
+
+If your extension builds on another one, its `ext:` imports work in tests too. `ext:<vendor>/<name>/...` resolves to that extension's `js/src`, so install the extension with Composer first:
+
+```bash
+$ composer require --dev flarum/tags
+```
+
+```ts
+import Tag from 'ext:flarum/tags/common/models/Tag';
+```
+
+If an import fails with `Cannot use import statement outside a module`, the other extension's `js/package.json` has no `"type": "module"`, which its `.js` files need. Its TypeScript files load either way.
+
+To use a stub instead of the real extension, add a `moduleNameMapper` entry to your `jest.config.cjs`. Your entries are added to the default ones, and matched before them:
+
+```js
+module.exports = require('@flarum/jest-config')({
+  moduleNameMapper: {
+    '^ext:flarum/tags/(.*)$': '<rootDir>/tests/stubs/tags.js',
+  },
+});
+```
+
+### Memory Use in Large Test Suites
+
+With `--experimental-vm-modules`, Jest keeps the modules of every test file it has run in memory. To stop large suites running out, `@flarum/jest-config` 2.2.0 and newer restart a worker once it uses more than 512 MB. Set `workerIdleMemoryLimit` in your `jest.config.cjs` to change the limit:
+
+```js
+module.exports = require('@flarum/jest-config')({
+  workerIdleMemoryLimit: '1GB',
+});
+```
+
+With a limit set, Jest always runs tests in workers. To debug them in a single process, use `yarn test --runInBand`.
+
 ### Bootstrapping the flarum app
 
 Depending on the test you are writing, you may need to bootstrap the Flarum app. This is done by calling either `bootstrapForum()` or `bootstrapAdmin()` from `@flarum/jest-config/src/bootstrap`. This will initialize the global Flarum app object for you to use in your tests.
