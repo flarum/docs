@@ -18,10 +18,10 @@ Flarum comes with light and dark color schemes, each with a high contrast versio
 
 On the Appearance page, you decide:
 
-- **Default Color Scheme**: what everyone sees until they choose for themselves.
+- **The default**: select a preview to choose what everyone sees until they pick for themselves.
+- **Which schemes to offer**: use the **Offer** switch under each preview. The default is always offered, and System preference needs both Light Mode and Dark Mode. Anyone using a scheme you turn off gets the default.
 - **Allow users to choose their own color scheme**: turn this off to give everyone the default.
 - **Show color scheme selector in the header**: guests can only switch from here. Members can also switch in their settings.
-- **Color schemes users can choose**: turn on every scheme you want to offer. The default is always available, and System preference needs both Light Mode and Dark Mode. Anyone using a scheme you turn off gets the default.
 
 Some people need a high contrast scheme to read your forum, so consider leaving those available.
 
