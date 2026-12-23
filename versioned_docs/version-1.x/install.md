@@ -55,7 +55,7 @@ Flarum 2.0 is in its release-candidate phase — the API is stable and many foru
 
 If you don't have SSH access to your server or you prefer not to use the command line, you can install Flarum by unpacking an archive. Below is a list of the available archives, make sure you choose the one that matches your PHP version and public path or lack thereof preference.
 
-Only the latest Flarum 1.x version is detailed here, for previous versions [browse the archive](https://github.com/flarum/installation-packages/tree/main/packages/v1.x)
+Archives are only available for the latest Flarum 1.x release. Older archives are removed, because their dependencies go out of date.
 
 | Flarum Version | PHP Version | Public Path | Type   | Archive |
 |----------------|-------------|-------------|--------|---------|
