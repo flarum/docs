@@ -2,7 +2,7 @@
 
 ### _欢迎光临 Flarum 社区！_
 
-... 感谢您的加入! ... 感谢您的加入! 我们对 Flarum 充满信心与激情，也很高兴认识同样的人。 We want _everyone_ to get the most out of Flarum and the Flarum community, so we ask that you please read and follow these guidelines. 我们希望每位用户都能充分利用 Flarum 和 Flarum 社区，因此，请您阅读并遵守以下准则。 无论您是使用我们的论坛，还是在 Discord、GitHub 上交流，亦或是在其他平台进行任何形式的交流，这些准则均适用。
+... 感谢您的加入! ... 感谢您的加入! 我们对 Flarum 充满信心与激情，也很高兴认识同样的人。 We want _everyone_ to get the most out of Flarum and the Flarum community, so we ask that you please read and follow these guidelines. These apply whether you're using our forum, communicating on GitHub, or using any other form of communication within the Flarum community.
 
 ### 重中之重，为人友善！
 
