@@ -62,7 +62,11 @@ From Flarum 2.1, some responses reach the browser as they're written, so that it
 
 Turn off buffering for the forum wherever it's on:
 
-* PHP's `output_buffering` or `zlib.output_compression`. Flarum turns `zlib.output_compression` off and closes empty output buffers for these responses itself, but can't undo one that already holds output.
-* Apache's `mod_deflate`, which Flarum turns off for these responses itself only when PHP runs as an Apache module. For PHP-FPM behind `mod_proxy_fcgi`, set `flushpackets=on`.
+* PHP's `output_buffering`. Flarum closes empty output buffers for these responses itself, but can't undo one that already holds output.
+* Apache's `mod_proxy_fcgi`, in front of PHP-FPM: set `flushpackets=on`.
 * nginx's `fastcgi_buffering` or `proxy_buffering`. Flarum sends `X-Accel-Buffering: no` with these responses, which asks nginx not to buffer them.
 * A proxy or CDN in front of the site. Flarum sends `Cache-Control: no-cache, no-transform` with these responses, but a proxy may still buffer them.
+
+You don't need to turn compression off. Flarum turns PHP's `zlib.output_compression` off for these responses only, and Apache's `mod_deflate` passes them on as they're written once `flushpackets=on` is set.
+
+On shared hosting, these settings may be ones only your host can change, so ask their support. If they can't, you can [hide the warning](config.md#streaming-warning) from Flarum 2.1.1.

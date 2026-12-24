@@ -139,7 +139,7 @@ Under **Server**, the **Connections** tab checks what AI features need from the 
 
 | Check | What it looks for |
 | --- | --- |
-| **Streamed replies** | Whether replies reach the browser as they're written. If the server holds them back, features that write replies as they arrive show them only at the end. Turn off buffering wherever it's on: PHP's `output_buffering` or `zlib.output_compression`, Apache's `mod_deflate`, nginx's `fastcgi_buffering` or `proxy_buffering`, or a proxy or CDN in front of the site. |
+| **Streamed replies** | Whether replies reach the browser as they're written. If the server holds them back, features that write replies as they arrive show them only at the end. Turn off buffering wherever it's on: PHP's `output_buffering`, Apache's `mod_proxy_fcgi` in front of PHP-FPM (set `flushpackets=on`), nginx's `fastcgi_buffering` or `proxy_buffering`, or a proxy or CDN in front of the site. |
 | **Background work** | Whether there's a [queue](../queue.md). Without one, features that work in the background run while the member waits for the page. |
 | **Daily checks** | Whether the [scheduler](../scheduler.md) runs. It checks the [models in use](#models) each day, and clears out old usage records. |
 
