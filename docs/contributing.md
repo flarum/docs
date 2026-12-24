@@ -108,7 +108,7 @@ Building changes the compiled files in `js/dist` and `js/dist-typings`. Leave th
 
 Create a branch from `2.x`, and open your pull request against `2.x`. That goes for bug fixes and features alike.
 
-Flarum 1.x has an end-of-life date of 31 December 2026 and isn't taking new work.
+Flarum 1.x has an end-of-life date of 31 December 2026. Until then, we only consider [critical fixes](/1.x/contributing) for it.
 
 ### What We Look For
 
