@@ -1,166 +1,249 @@
 # 贡献代码
 
-有兴趣为 Flarum 的发展做贡献吗？那太好了！ From [opening a bug report](bugs.md) to creating a pull request: every single one is appreciated and welcome. 没有我们社区的贡献，Flarum 就不会有今天。
+Interested in contributing to Flarum? 那太好了！ From [reporting a bug](bugs.md) to opening a pull request, every contribution is welcome. Flarum wouldn't be possible without its community.
 
-在贡献之前，请仔细阅读 [行为准则](code-of-conduct.md)。
+This guide is for people who want to contribute code to Flarum itself: the core, and the extensions bundled with it. If you want to build an extension of your own, start with the [extension docs](extend/README.md). They're also the best introduction to how Flarum works, so they're worth reading before you change core.
 
-本文档是想要为 Flarum 贡献代码的开发者的指南。 If you're just getting started, we recommend that you read the [Getting Started](./extend/start.md) documentation in the Extension docs to understand a bit more about how Flarum works.
+Please read our [code of conduct](code-of-conduct.md) before you take part.
 
-## 为什么要为 Flarum 做贡献？
+:::danger Found a security vulnerability?
 
-⚡ **作出实际影响。** 成千上万的Flarum实例，和数百万的累积最终用户， 都会因为你的贡献而受益。都会因为你的贡献而受益。
+Don't open an issue or a pull request for it. Follow our [security policy](https://github.com/flarum/framework/security/policy) instead, so that we can fix it before it becomes public.
 
-🔮 **Shape the Future of Flarum.** We have a long backlog, and limited time. 如果你愿意成为一个特性或更新的代言人，它将更有可能发生，并且你将能够实现你的愿景。 Plus, our roadmap and milestones are set by our [core development team](https://flarum.org/team), and all of us started as contributors. 影响的最佳途径是贡献。
-
-🧑‍💻 **Become a Better Engineer.** Our codebase is modern, and we heavily value good engineering and clean code. 在设计、基础设施、性能和可扩展性方面，也有很多有趣、具有挑战性的问题需要解决。特别的，如果你是一名学生或处于职业生涯的初期，参与 Flarum 的开发是一个培养开发技能的绝佳机会。
-
-🎠 **很有趣！** 我们非常喜欢在 Flarum 上工作：有很多有趣的挑战和有趣的特性可以构建。 我们在[论坛](https://discuss.flarum.org)和 [Discord 服务器](https://flarum.org/chat)上也有一个活跃的社区。 We also have an active community on [our forums](https://discuss.flarum.org) and [Discord server](https://flarum.org/chat).
+:::
 
 ## 开发设置
 
-Check out our upcoming [Milestones](https://github.com/flarum/core/milestones) for an overview of what needs to be done. 请查看我们的规划 [里程碑](https://github.com/flarum/core/milestones)，了解一下需要做的事情。 您可以查看[「Good first issue」](https://github.com/flarum/core/labels/Good%20first%20issue)标签中的 Issue，这些 Issue 都比较容易上手。 有任何您不确定的问题，不要犹豫，直接提问！ 我们曾经都是新手。有任何您不确定的问题，不要犹豫，直接提问！我们曾经都是新手。
+Flarum's core, its bundled extensions and its development packages all live in one repository, [flarum/framework](https://github.com/flarum/framework). That's also where their [issues](https://github.com/flarum/framework/issues) are.
 
-如果您打算揽下某项工作，请先在相关 Issue 上发表评论或创建一个新的 Issue 告知我们， 以免做无用功。以免做无用功。
+Good places to look for something to do:
 
-由于 Flarum 是如此依赖扩展，因此在处理核心问题以及捆绑扩展时，我们强烈推荐使用[我们的扩展文档](extend/README.md)作为参考。 你应该从[介绍](extend/README.md)开始，以更好地了解我们扩展中的学问。 You should start with [the introduction](extend/README.md) for a better understanding of our extension philosophy.
+- the [milestones](https://github.com/flarum/framework/milestones), which show what's planned for upcoming releases;
+- [open bugs](https://github.com/flarum/framework/issues?q=is%3Aissue%20is%3Aopen%20label%3Atype%2Fbug). Confirming a bug, or finding the steps that reproduce it, helps even if you don't fix it;
+- issues labelled [Good first issue](https://github.com/flarum/framework/labels/Good%20first%20issue), when there are any.
+
+**Before you start, comment on the issue, or open one if there isn't one yet.** Small, obvious fixes can go straight to a pull request. For anything larger, agree on the approach with us first, so that you don't spend time on something we can't merge.
+
+### Core or Extension?
+
+Flarum is kept small on purpose, and most new features belong in an extension. Before you propose a feature for core, ask whether an extension could do it. If the only thing in the way is a missing [extender](extend/start.md#extenders), event or hook, then adding that to core is often the better contribution.
+
+Everything we merge has to be maintained for years, so we sometimes turn down good ideas that work well as extensions.
 
 ## 开发流程
 
-### 建立本地代码库
+你需要：
 
-[flarum/flarum 是一个「骨架」应用程序，它使用 Composer 下载核心包 和 一堆扩展程序](https://github.com/flarum/flarum)。 Flarum 核心、扩展和前述使用的所有包的源代码都位于 Flarum Monorepo [flarum/framework ](https://github.com/flarum/framework)中。 若要对其进行贡献，你需要在本地 fork 和 clone Monorepo 代码库，然后将其作为 [Composer 路径库](https://getcomposer.org/doc/05-repositories.md#path)添加到开发环境中： Source code for Flarum core, extensions, and all packages used by the aforementioned is located in the Flarum monorepo [flarum/framework](https://github.com/flarum/framework). In order to contribute to these, you'll need to fork and clone the monorepo repository locally, and then add it to your dev environment as a [Composer path repository](https://getcomposer.org/doc/05-repositories.md#path):
+- PHP 8.3 or newer, with the extensions listed in the [server requirements](install.md#server-requirements)
+- [Composer](https://getcomposer.org) 2
+- [Node.js](https://nodejs.org) and [Yarn](https://classic.yarnpkg.com) 1
+- a database. SQLite is enough to get started
+
+### Get the Code
+
+You need two things side by side: your fork of the [flarum/framework](https://github.com/flarum/framework) monorepo, and a forum that runs on it.
+
+[Fork the monorepo](https://github.com/flarum/framework/fork), then clone your fork and the [Flarum skeleton](https://github.com/flarum/flarum) into the same folder:
 
 ```bash
-git clone https://github.com/flarum/flarum.git
-cd flarum
-
-# 或者，如果你想要直接克隆到当前目录：
-git clone https://github.com/flarum/flarum.git .
-# Note, the directory must be empty
-
-# Set up a Composer path repository for Flarum monorepo packages
-composer config repositories.0 path "PATH_TO_MONOREPO/*/*"
-git clone https://github.com/<username>/framework.git PATH_TO_MONOREPO
+git clone https://github.com/<username>/framework.git
+git clone https://github.com/flarum/flarum.git forum
 ```
 
-Next, ensure that Composer accepts unstable releases from your local copies by setting the `minimum-stability` key to `dev` in `composer.json`.
-
-最后，运行 `composer install` 从本地路径存储库完成插件安装。
-
-After your local installation is set up, make sure you've enabled `debug` mode in **config.php**, and set `display_errors` to `On` in your php config. 这样您就能同时看到 Flarum 和 PHP 的详细报错内容。 Debug mode also forces a re-compilation of Flarum's asset files on each request, removing the need to call `php flarum cache:clear` after each change to the extension's JavaScript or CSS.
-
-Flarum 的前端代码是用 ES6 编写的，并已编译为 JavaScript。 During development you will need to recompile the JavaScript using [Node.js](https://nodejs.org/) and [`yarn`](https://yarnpkg.com/). **Please do not commit the resulting `dist` files when sending PRs**; this is automatically taken care of when changes are merged into the `main` branch.
-
-要为前端做出贡献，你需要先安装 JavaScript 依赖项。要为前端做出贡献，你需要先安装 JavaScript 依赖项。 Monorepo 使用[ yarn 工作区](https://classic.yarnpkg.com/lang/en/docs/workspaces/)来轻松地在所有包之间安装 JS 依赖项。
+Tell the forum to use your local packages, through a Composer [path repository](https://getcomposer.org/doc/05-repositories.md#path), and install it:
 
 ```bash
-cd packages/framework
+cd forum
+composer config repositories.0 path "../framework/*/*"
+composer config minimum-stability dev
+composer config prefer-stable true
+composer install
+```
+
+Composer links the packages rather than copying them, so any change you make in `framework` applies to the forum straight away.
+
+### Run the Forum
+
+PHP's built-in web server is enough for most work:
+
+```bash
+php -S localhost:8000 -t public
+```
+
+Open `http://localhost:8000` and complete the installer. You can also use any other local server, as long as it serves the `public` folder.
+
+Then turn on debug mode in the forum's `config.php`:
+
+```php
+'debug' => true,
+```
+
+Debug mode shows detailed errors, and recompiles the forum's JavaScript and CSS when they change, so you don't need to clear the cache after every edit.
+
+### Work on the Frontend
+
+The monorepo uses Yarn workspaces, so you install the JavaScript dependencies once, from its root:
+
+```bash
+cd framework
 yarn install
 ```
 
-然后，您就可以在开发过程中观察 JavaScript 文件的变化：
+Then start a watcher in the package you're working on, which rebuilds it as you make changes:
 
 ```bash
-cd framework/core/js
+cd framework/core/js      # or, for example, extensions/tags/js
 yarn dev
 ```
 
-对于扩展程序，过程是一样的。
+:::caution Don't commit `dist` files
+
+Building changes the compiled files in `js/dist` and `js/dist-typings`. Leave them out of your commits: they're rebuilt automatically after your pull request is merged.
+
+:::
+
+## Making Your Change
+
+### Branches
+
+Create a branch from `2.x`, and open your pull request against `2.x`. That goes for bug fixes and features alike.
+
+Flarum 1.x has an end-of-life date of 31 December 2026. Until then, we only consider [critical fixes](/1.x/contributing) for it.
+
+### What We Look For
+
+Keep each pull request to one change. Two unrelated fixes are easier to review, and quicker to merge, as two pull requests.
+
+Beyond working correctly, a change should:
+
+- **Be extensible.** Other extensions should be able to add to, change or replace what you build. Use item lists for anything listed in the interface, and [extenders](extend/start.md#extenders), events and container bindings in the backend.
+- **Keep backwards compatibility.** Extensions rely on core's public API. If you can't avoid a breaking change, discuss it in the issue first.
+- **Work on every supported database**: MySQL, MariaDB, PostgreSQL and SQLite.
+- **Respect permissions.** Check that guests, members and moderators each see and do only what they should.
+- **Work on phones and desktops**, and in both light and dark mode.
+- **Be accessible.** It should work with a keyboard and a screen reader, with enough contrast to read.
+- **Work in right-to-left languages** such as Arabic and Hebrew. To check, set `dir="rtl"` on the page's `<html>` element in your browser's developer tools.
+- **Be translatable.** Put text in the locale files, never in the code.
+
+### Tests
+
+Add tests with your change wherever they make sense. For a bug fix, that means a test that fails without the fix.
+
+Before you run the backend tests for the first time, install the monorepo's own dependencies from its root:
 
 ```bash
-cd extensions/tags/js
-yarn dev
+cd framework
+composer install
 ```
 
-### 开发工具
+Then run the tests from the package you changed:
 
-在 fork 和 clone 要工作的代码库之后，你需要设置本地主机来测试你的更改。
-Flarum 目前没有开发服务器，所以你需要设置 Apache/NGINX/Caddy 等来提供本地 Flarum 安装的服务。
+```bash
+cd extensions/tags        # or framework/core
+composer test:setup       # prepares the test database
+composer test
+```
 
-或者，你可以使用以下工具：[ Laravel Valet](https://laravel.com/docs/master/valet)（Mac）、[XAMPP](https://www.apachefriends.org/index.html)（Windows）或 [Docker-Flarum](https://github.com/mondediefr/docker-flarum)（Linux）来提供本地论坛服务。
+:::danger
 
-大多数 Flarum 贡献者使用 [PHPStorm](https://www.jetbrains.com/phpstorm/download/) 或 [Visual Studio Code](https://code.visualstudio.com/) 进行开发。
+`composer test:setup` deletes every table in the database it uses. That's a separate SQLite file by default. If you point it at another database, never use one whose data you want to keep.
+
+:::
+
+While you work, run only the tests you need:
+
+```bash
+composer test:unit:filter -- SomeTest
+composer test:integration:filter -- SomeTest
+```
+
+Frontend tests run from the package's `js` folder, in packages that have them:
+
+```bash
+yarn test
+```
+
+See [Testing](extend/testing.md) for how to write tests, and how to run them on another database.
+
+### Before You Open a Pull Request
+
+These checks also run on your pull request, but it's quicker to catch problems locally.
+
+| Changed                  | Run                        | From                      |
+| ------------------------ | -------------------------- | ------------------------- |
+| PHP                      | `composer test`            | the package               |
+| PHP                      | `composer analyse:phpstan` | the monorepo's root       |
+| JavaScript or TypeScript | `yarn format`              | the package's `js` folder |
+| JavaScript or TypeScript | `yarn check-typings`       | the package's `js` folder |
+| JavaScript or TypeScript | `yarn test`                | the package's `js` folder |
+
+You don't need to run the tests on every PHP version and database yourself. We do that on your pull request.
+
+### 文档
+
+If your change affects how people use, configure or extend Flarum, the documentation needs to change too. Open a second pull request on [flarum/docs](https://github.com/flarum/docs), and link the two together.
+
+## Opening a Pull Request
+
+1. **Write a clear title**, following the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) format with the package as the scope, such as `fix(tags): keep the tag order after a reload`. For a fix, describe the problem rather than how you solved it.
+2. **Fill in the template.** A few plain sentences on what was wrong and what you changed are worth more than several paragraphs. If there's an issue, include `Fixes #123`, with its number.
+3. **Show visible changes.** If your change affects what people see, include screenshots or a video from before and after it.
+4. **Respond to the review.** We may ask questions or suggest changes. Push new commits rather than rewriting old ones, so that we can see what's new. We squash them when we merge.
+
+Reviews can take a while, as we take care over what goes into Flarum. If you're unsure about anything, open the pull request as a draft and ask.
+
+### Using AI Tools
+
+You're welcome to use AI tools, but the contribution is still yours. Make sure you understand every line you submit, have tested it yourself, and can answer questions about it. Write the pull request's description in your own words. We may close pull requests that don't meet this.
 
 ## 编码风格
 
-典型的作出贡献的工作流会像这样：
-
-0. 🧭 **计划** 为你的贡献做计划。
-   - Figure out [which issue you want to tackle](#what-to-work-on)
-   - Set up a [development environment](#setting-up-a-local-codebase)
-
-1. 🌳 **建立分支**，从合适的分支建立一个新功能分支。
-   - _Bug 修复_ 应当提交合并到最新的稳定分支。
-   - 与当前 Flarum 版本完全向后兼容的 _次要_ 功能可以提交合并到最新的稳定分支。
-   - _重要&#x7684;_&#x529F;能应该总是被提交到`主分支`，该分支包含即将发布的 Flarum 版本。
-   - 在内部，我们使用 `<姓名首字母缩写>/<简短描述>` 的分支命名方案（例如：`tz/refactor-frontend`）。
-
-2. 🔨 **编写代码**，编写一些代码。
-   - 请参见这里的 [编码风格](#编码风格)。
-
-3. 🚦 **测试代码**，测试您的代码。
-   - 修复错误或添加功能时，请根据需要添加单元测试。
-   - 使用相关包文件夹中的 `vendor/bin/phpunit` 运行测试套件。
-   - 查看 [这里 ](extend/testing.md) 来获取更多在Flarum中测试的信息。
-
-4. 💾 **提交代码**，并附上一条描述性信息。
-   - 如果您的修改解决了一个现有的 Issue（通常情况下应该是这样），请在新行加上「Fixes #123」，其中 123 是 Issue 的编号。
-   - 请务必按照 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) 规范提交。
-   - _修&#x590D;_&#x63D0;交应该描述被修复的问题，而不是如何修复该问题。
-
-5. 🎁 **提交 PR**，在 GitHub 上提交一个 Pull Request。
-   - 填写 Pull Request 模板。
-   - 如果您的更改是视觉上的，请附上一张截图或 GIF 来演示变更。
-   - 请不要包含 JavaScript `dist` 文件。 这些文件会在合并时自动编译。这些文件会在合并时自动编译。
-
-6. 🤝 **合作共赢**，等待 Flarum 团队批准您的请求。
-   - 团队成员将审核您的代码。我们可能会提出一些修改、改进或替代方案，但对于一些小的改动，应该很快就会接受您的 Pull Request。
-   - 在处理反馈时，请附加 commit，不要覆盖或压缩提交（我们将在合并时压缩）。
-
-7. 🕺 **恭喜**，您刚刚向 Flarum 做了贡献。
-
-## 编码风格
-
-In order to keep the Flarum codebase clean and consistent, we have a number of coding style guidelines that we follow. When in doubt, read the source code. 当有疑问时，请阅读源代码。
-
-Don't worry if your code styling isn't perfect! StyleCI and Prettier will automatically check formatting for every pull request. This allows us to focus on the content of the contribution, not the code style. StyleCI 和 Prettier 将自动检查每个拉取请求的格式。这使得我们可以专注在贡献的内容本身，而非代码风格上。
+Don't worry if your code style isn't perfect: automated checks will point out most problems. When in doubt, follow the code around yours, preferring newer code to older.
 
 ### PHP
 
-Flarum follows the [PSR-2](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-2-coding-style-guide.md) coding standard and the [PSR-4](https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-4-autoloader.md) autoloading standard. On top of this, we conform to a number of [other style rules](https://github.com/flarum/framework/blob/main/.styleci.yml). We use PHP 7 type hinting and return type declarations where possible, and [PHPDoc](https://docs.phpdoc.org/) to provide inline documentation. 在你的贡献中尽量模仿代码库其他部分所使用的风格。
+[StyleCI](https://styleci.io) checks the formatting of every pull request against [our rules](https://github.com/flarum/framework/blob/2.x/.styleci.yml). Classes are autoloaded using [PSR-4](https://www.php-fig.org/psr/psr-4/).
 
-- 命名空间应当是单数（例如：`Flarum\Discussion`，而非 `Flarum\Discussions`）
-- 接口命名应当以 `Interface` 结尾（例如：`MailableInterface`）
-- 抽象类命名应当以 `Abstract` 开头（例如：`AbstractModel`）
-- Trait 命名应当以 `Trait` 结尾（例如：`ScopeVisibilityTrait`）
+- Declare types for parameters, properties and return values. Use PHPDoc only for what native types can't express, such as `Collection<int, Post>`.
+- Keep namespaces singular (`Flarum\Discussion`, not `Flarum\Discussions`).
+- Start the names of abstract classes with `Abstract` (`AbstractModel`).
+- End the names of interfaces that you'd swap implementations of with `Interface` (`MailableInterface`).
+- Name traits after what they add to a class (`HasFormattedContent`).
 
-### JavaScript
+### JavaScript and TypeScript
 
-Flarum's JavaScript mostly follows the [Airbnb Style Guide](https://github.com/airbnb/javascript). We use [ESDoc](https://esdoc.org/manual/tags.html) to provide inline documentation.
+The frontend is built with [Mithril](https://mithril.js.org) and JSX. [Prettier](https://prettier.io) takes care of the formatting.
 
-### 翻译
-
-**Columns** should be named according to their data type:
-
-- DATETIME 或 TIMESTAMP：`{动词}_at`（例如：created_at，read_at）或 `{动词}_until`（例如：suspended_until）
-- INT 用于计数：`{名词}_count`（例如：comment_count，word_count）
-- 外键：`{动词}_{实体对象}_id`（例如：hidden_user_id）
-  - 动词可以使用具有相同意义的主键等替代（例如：帖子作者可以是 `user_id`)
-- 布尔值：`is_{形容词}`（例如：is_locked）
-
-**Tables** should be named as follows:
-
-- 使用复数形式（`discussions`）
-- 多个单词之间用下划线分隔（`access_tokens`）
-- 对于关系表，请将两个表名用单数的形式连接起来，并按字母顺序排列。 （例如：`discussion_user`）
+- Write new files in TypeScript. Some older files are still JavaScript, and converting them is welcome, in a pull request of its own.
+- Give each part of a component its own method, so that extensions can reach it with `extend` and `override`.
 
 ### CSS
 
-Flarum's CSS classes roughly follow the [SUIT CSS naming conventions](https://github.com/suitcss/suit/blob/master/doc/naming-conventions.md) using the format `.ComponentName-descendentName--modifierName`.
+Styles are written in [Less](https://lesscss.org), with CSS custom properties for colors and anything else a theme may change.
+
+- Name classes `.ComponentName-descendentName--modifierName`, roughly following the [SUIT CSS conventions](https://github.com/suitcss/suit/blob/master/doc/naming-conventions.md).
+- Use logical properties, such as `margin-inline-start` rather than `margin-left`, so that the layout also works from right to left.
 
 ### 翻译
 
-We use a [standard key format](./extend/i18n.md#appendix-a-standard-key-format) to name translation keys descriptively and consistently.
+Name **columns** after the data they hold:
+
+| Data          | Format                                                             | 示例                              |
+| ------------- | ------------------------------------------------------------------ | ------------------------------- |
+| Date and time | `{verbed}_at` or `{verbed}_until`                                  | `created_at`, `suspended_until` |
+| Count         | `{noun}_count`                                                     | `comment_count`                 |
+| Foreign key   | `{verbed}_{entity}_id`, or `{entity}_id` for the main relationship | `hidden_user_id`, `user_id`     |
+| Boolean       | `is_{adjective}`                                                   | `is_locked`                     |
+
+Name **tables** in the plural, with underscores between words (`access_tokens`). For a table that joins two others, use both names in the singular, in alphabetical order (`discussion_user`).
+
+### 翻译
+
+Name translation keys using our [standard key format](extend/i18n.md#appendix-a-standard-key-format).
+
+## Getting Help
+
+For questions about a particular issue or pull request, ask there. For everything else, from getting unstuck to just saying hello, come to [our community forum](https://discuss.flarum.org). We all started somewhere, so no question is too small.
 
 ## 贡献者许可协议
 
