@@ -29,7 +29,7 @@ Para hacer esta transpilación, tienes que trabajar en un entorno capaz. No, no 
 - A JavaScript package manager: [npm](https://www.npmjs.com/) (bundled with Node.js), [Yarn](https://yarnpkg.com/), or [pnpm](https://pnpm.io/)
 - Webpack (`npm install -g webpack`)
 
-Esto puede ser complicado porque cada sistema es diferente. Desde el sistema operativo que usas, hasta las versiones de los programas que tienes instalados, pasando por los permisos de acceso de los usuarios... If you run into trouble, ~~tell him I said hi~~ use [Google](https://google.com) to see if someone has encountered the same error as you and found a solution. Si no, pide ayuda en la [Comunidad Flarum](https://discuss.flarum.org) o en el [chat de Discord](https://flarum.org/discord/).
+Esto puede ser complicado porque cada sistema es diferente. Desde el sistema operativo que usas, hasta las versiones de los programas que tienes instalados, pasando por los permisos de acceso de los usuarios... If you run into trouble, ~~tell him I said hi~~ use [Google](https://google.com) to see if someone has encountered the same error as you and found a solution. If not, ask for help from the [Flarum Community](https://discuss.flarum.org).
 
 Es hora de configurar nuestro pequeño proyecto de transpilación de JavaScript. Es hora de configurar nuestro pequeño proyecto de transpilación de JavaScript. Una extensión típica tendrá la siguiente estructura de frontend:
 
