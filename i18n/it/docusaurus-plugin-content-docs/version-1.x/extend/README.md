@@ -37,4 +37,3 @@ Se stai cercando di risolvere un bug o un difetto del core, o di un'estensione i
 ### Supporto
 
 - [Communiti ufficiale di sviluppatori di Flarum](https://discuss.flarum.org/t/dev)
-- [Entra sulla nostra chat #extend su Discord](https://flarum.org/discord/)
