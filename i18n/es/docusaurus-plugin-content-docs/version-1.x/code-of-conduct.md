@@ -2,7 +2,7 @@
 
 ### _¡Bienvenido a la Comunidad de Flarum!_
 
-... And thanks for joining us! We're excited about Flarum, and are always happy to meet people who feel the same way. Queremos que _todos_ aprovechen al máximo Flarum y la comunidad de Flarum, por lo que te pedimos que leas y sigas estas directrices. Estas se aplican ya sea que estés usando nuestro foro, el chat de Discord, comunicándote en GitHub, o cualquier otra forma de comunicación sin la comunidad de Flarum.
+... And thanks for joining us! We're excited about Flarum, and are always happy to meet people who feel the same way. Queremos que _todos_ aprovechen al máximo Flarum y la comunidad de Flarum, por lo que te pedimos que leas y sigas estas directrices. These apply whether you're using our forum, communicating on GitHub, or using any other form of communication within the Flarum community.
 
 ### Por encima de todo, ¡mantén la calma!
 
