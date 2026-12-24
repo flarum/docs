@@ -47,7 +47,7 @@ Everyone in the group can read the whole conversation, from its first message, i
 
 ### Leaving
 
-Any member of a group conversation can leave it with **Leave conversation**. They no longer see it, or hear about new messages in it. What they wrote stays for the others. When the last member leaves, the conversation and its messages are deleted.
+Any member of a group conversation can leave it with **Leave conversation**. They no longer see it, or hear about new messages in it. What they wrote stays for the others. When the last member leaves, the conversation and its messages are deleted, unless one of its messages has been [reported](#reporting-messages): then nobody can see the conversation, and it is deleted once its last report is gone.
 
 Leaving is for good: the member doesn't get the conversation back through a group it is sent to, now or later, by staying in that group or joining it again. Only whoever started the conversation, or a moderator, can [add them back](#adding-and-removing-members). A conversation sent to a group is never deleted by its members leaving.
 
@@ -201,7 +201,7 @@ Reported messages appear under **Reported Messages** in the flags dropdown in th
 - **Dismiss Reports**, which removes every report of the message;
 - **Suspend** its author, if they can suspend members.
 
-That is all a report lets them do: they can't edit or delete the message. A member who reports the same message again replaces their earlier report. Reports go when the message is deleted forever, or its author's account is deleted. A member's reports go with their account.
+That is all a report lets them do: they can't edit or delete the message. A member who reports the same message again replaces their earlier report. Reports go when the message is deleted forever, or its author's account is deleted. A member's reports go with their account. Reports stay when everyone leaves the conversation, which is kept, out of everyone's sight, until its last report is gone.
 
 ## Search
 
