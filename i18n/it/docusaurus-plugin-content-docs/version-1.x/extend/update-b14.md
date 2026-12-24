@@ -11,7 +11,7 @@ Quite a few breaking changes remain, though - read more below.
 
 :::tip
 
-If you need help with the upgrade, our friendly community will gladly help you out either [on the forum](https://discuss.flarum.org/t/extensibility) or [in chat](https://flarum.org/chat/).
+If you need help with the upgrade, our friendly community will gladly help you out [on the forum](https://discuss.flarum.org/t/extensibility).
 
 :::
 

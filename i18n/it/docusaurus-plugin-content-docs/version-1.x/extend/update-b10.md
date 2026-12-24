@@ -4,7 +4,7 @@ Beta 10 further solidifies the core architecture, offering new extenders as a st
 
 :::tip
 
-Se hai bisogno di aiuto per alcune modifiche o utilizzare le nuove funzionalità, si prega di avviare una discussione sul [forum della community](https://discuss.flarum.org/t/extensibility) o nella [chat Discord](https://flarum.org/discord/).
+If you need help applying these changes or using new features, please start a discussion on the [community forum](https://discuss.flarum.org/t/extensibility).
 
 :::
 

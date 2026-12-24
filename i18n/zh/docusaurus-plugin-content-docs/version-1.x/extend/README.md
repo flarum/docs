@@ -37,4 +37,3 @@ If you are aiming to address a bug or shortcoming of the core, or of an existing
 ### 获取帮助
 
 - [Flarum 官方开发社区](https://discuss.flarum.org/t/dev)
-- [加入 Discord 中的 #extend 频道](https://flarum.org/discord/)

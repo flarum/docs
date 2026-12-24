@@ -37,4 +37,3 @@ If you are aiming to address a bug or shortcoming of the core, or of an existing
 ### Tìm sự giúp đỡ
 
 - [Tài liệu](start.md)
-- [Mẹo dành cho nhà phát triển mới bắt đầu](https://discuss.flarum.org/d/5512-extension-development-tips)

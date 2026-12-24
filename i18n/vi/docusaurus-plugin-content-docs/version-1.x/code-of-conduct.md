@@ -2,7 +2,7 @@
 
 ### _Chào bạn đến với Cộng đồng Flarum!_
 
-... Và cảm ơn vì đã tham gia cùng chúng tôi! Chúng tôi rất hào hứng với Flarum và luôn vui mừng gặp gỡ những người có cùng cảm nhận. We want _everyone_ to get the most out of Flarum and the Flarum community, so we ask that you please read and follow these guidelines. Những điều này áp dụng cho dù bạn đang sử dụng diễn đàn của chúng tôi, trò chuyện Discord, giao tiếp trên GitHub hoặc bất kỳ hình thức giao tiếp nào khác mà không có cộng đồng Flarum.
+... Và cảm ơn vì đã tham gia cùng chúng tôi! Chúng tôi rất hào hứng với Flarum và luôn vui mừng gặp gỡ những người có cùng cảm nhận. We want _everyone_ to get the most out of Flarum and the Flarum community, so we ask that you please read and follow these guidelines. These apply whether you're using our forum, communicating on GitHub, or using any other form of communication within the Flarum community.
 
 ### Trên tất cả, hãy trở nên tuyệt vời!
 

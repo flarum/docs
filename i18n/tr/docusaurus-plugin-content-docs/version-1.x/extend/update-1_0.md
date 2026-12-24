@@ -4,7 +4,7 @@ Flarum version 1.0 is the long-awaited stable release! This release brings a num
 
 :::tip
 
-If you need help applying these changes or using new features, please start a discussion on the [community forum](https://discuss.flarum.org/t/extensibility) or [Discord chat](https://flarum.org/discord/).
+Bu değişiklikleri uygulama veya yeni özellikleri kullanma konusunda yardıma ihtiyacınız olursa, lütfen [topluluk forumunda](https://discuss.flarum.org/t/extensibility) bir tartışma başlatın.
 
 :::
 

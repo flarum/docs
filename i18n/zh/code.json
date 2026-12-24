@@ -12,7 +12,7 @@
     "description": "The label used for Crowdin link label"
   },
   "theme.docs.versions.unmaintainedVersionLabel": {
-    "message": "This is documentation for Flarum {versionLabel}, which now only receives fixes for critical bugs and security issues.",
+    "message": "This is documentation for Flarum {versionLabel}, which reaches its end of life on 31 December 2026. After that date it gets no more fixes, not even for security issues.",
     "description": "The label used to tell the user that he's browsing an unmaintained doc version"
   }
 }

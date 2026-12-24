@@ -37,4 +37,3 @@ If you are aiming to address a bug or shortcoming of the core, or of an existing
 ### Flarum Genişletme
 
 - [Official Flarum Dev Community](https://discuss.flarum.org/t/dev)
-- [Join us on #extend in our discord chat](https://flarum.org/discord/)

@@ -8,7 +8,7 @@
 
 - 在发起 pull request 时，完整填写 [Pull Request 模板](https://github.com/flarum/.github/blob/main/PULL_REQUEST_TEMPLATE.md)。
 - 不合并不同的更改。不要修改无关代码的格式，即使它很有吸引力。专注于你想贡献的单一功能或变更。
-- 有一个相关的已被核心团队认可的技术实行方案的 issue，或者该技术实行方案已经被核心团队通过官方论坛的讨论或类似于 Discord 的其他渠道同意。
+- Have a related issue where the technical implementation has been agreed upon by the core team, or has been approved on by the core team through discussion on the [community forum](https://discuss.flarum.org).
 - 清楚地解释此更改的必要性并列出此 pull request 需要讨论的地方。
 
 ## 执行审查标准

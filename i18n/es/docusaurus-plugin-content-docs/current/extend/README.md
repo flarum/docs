@@ -37,4 +37,3 @@ Si quieres solucionar un error o una deficiencia del núcleo, o de una extensió
 ### Obtener ayuda
 
 - [Comunidad oficial de desarrollo de Flarum](https://discuss.flarum.org/t/dev)
-- [Únase a nosotros en #extend en nuestro chat de Discord](https://flarum.org/discord/)
