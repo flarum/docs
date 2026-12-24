@@ -8,7 +8,7 @@ Great pull requests:
 
 - Have the [Pull Request template](https://github.com/flarum/.github/blob/main/PULL_REQUEST_TEMPLATE.md) filled out completely when opening a pull request.
 - Do not combine different changes. Although tempting, don't change formatting of unrelated code. Stick to the one feature or change you wish to contribute.
-- Have a related issue where the technical implementation has been agreed upon by the core team, or has been approved on by the core team through discussion on the official forums or other channels like Discord.
+- Have a related issue where the technical implementation has been agreed upon by the core team, or has been approved on by the core team through discussion on the [community forum](https://discuss.flarum.org).
 - Clearly explain the need for the change and list the areas where the pull request requires discussion.
 
 ## Implementation Review Criteria
