@@ -4,7 +4,7 @@ Beta 16 finalizes the PHP extender API, introduces a testing library and JS typi
 
 :::tip
 
-If you need help applying these changes or using new features, please start a discussion on the [community forum](https://discuss.flarum.org/t/extensibility) or [Discord chat](https://flarum.org/discord/).
+如果您在应用这些更改或使用新功能时需要帮助，请在[社区论坛](https://discuss.flarum.org/t/extensibility)上发起讨论。
 
 :::
 
