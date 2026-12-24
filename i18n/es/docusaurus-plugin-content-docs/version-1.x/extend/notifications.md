@@ -415,4 +415,4 @@ class SendNotificationWhenPostIsLiked
 
 **¡Genial!** Ahora puedes enviar spam a los usuarios con actualizaciones de los acontecimientos del foro.
 
-**¿Intentaste todo?** Bueno, si lo intentaste todo, supongo que... Es una broma. ¡Siéntete libre de postear en la [Comunidad Flarum](https://discuss.flarum.org/t/extensibility) o en el [Discord](https://flarum.org/discord/) y alguien estará por ahi para echarte una mano!
+**¿Intentaste todo?** Bueno, si lo intentaste todo, supongo que... Es una broma. Feel free to post in the [Flarum Community](https://discuss.flarum.org/t/extensibility) and someone will be around to lend a hand!
