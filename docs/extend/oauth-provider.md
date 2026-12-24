@@ -290,7 +290,7 @@ Confidential clients may send their credentials with HTTP Basic authentication i
 - `iss`, `sub`, `aud` (the client ID), `iat` and `exp`;
 - `auth_time`: when the member signed in to the forum, not when they approved the client;
 - `nonce`, if one was sent;
-- `name` and `picture` with `profile`;
+- `name`, `preferred_username` and `picture` with `profile`;
 - `email` and `email_verified` with `email`.
 
 A refreshed ID token keeps the original `auth_time`.
@@ -307,8 +307,16 @@ Send the access token as `Authorization: Bearer <token>`. The token must have th
 | Scope | Claims |
 | --- | --- |
 | `openid` | `sub` |
-| `profile` | `name`, `picture`, and `picture_srcset` when the avatar has HiDPI versions |
+| `profile` | `name`, `preferred_username`, `picture`, and `picture_srcset` when the avatar has HiDPI versions |
 | `email` | `email`, `email_verified` |
+
+`name` is the member's display name, which members may be able to choose freely, for example with Nicknames. `preferred_username` is their username.
+
+:::warning Identify members by `iss` and `sub`
+
+Store `iss` and `sub` to recognise a returning member. Don't use `name` or `preferred_username` as the key: members choose their username when they register, and it can change later or pass to someone else. Matching either one to an account that already exists in your application can sign a member in to somebody else's account.
+
+:::
 
 `picture_srcset` is not a standard claim. It has the format of the HTML `srcset` attribute (`url 1x, url@2x 2x, url@3x 3x`). It is present when the [avatar driver](avatars.md) provides larger versions.
 
@@ -405,7 +413,7 @@ If the redirect URIs in the document change, members are asked for consent again
 | `userinfo_endpoint` | `/oauth/userinfo` |
 | `subject_types_supported` | `["public"]` |
 | `id_token_signing_alg_values_supported` | `["RS256"]` |
-| `claims_supported` | `sub`, `iss`, `aud`, `exp`, `iat`, `auth_time`, `nonce`, `name`, `picture`, `email`, `email_verified` |
+| `claims_supported` | `sub`, `iss`, `aud`, `exp`, `iat`, `auth_time`, `nonce`, `name`, `preferred_username`, `picture`, `email`, `email_verified` |
 
 ### `GET /.well-known/jwks.json`
 
