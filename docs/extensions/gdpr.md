@@ -91,6 +91,7 @@ The archive contains:
 - Their avatar.
 - Their public comment posts (content, date, IP address and discussion ID) and the discussions they started (title and date).
 - Their access tokens, API keys, email and password tokens and connected login providers, without the token values.
+- From Flarum 2.1.1, their erasure request (status, reason, dates and the IP address it was confirmed from) and a record of the exports they requested (dates, and the IP address and browser each was downloaded with). When a moderator exports someone else's data, the erasure request is only included if they have **Process erasure requests**.
 - From Flarum 2.1, the bounces and spam complaints [mail providers reported](../mail.md#bounce-handling) for their address, one file per event.
 - Anything that other installed extensions [add to the export](../extend/gdpr.md).
 
@@ -142,6 +143,17 @@ From Flarum 2.0.1, the discussions they posted in are left as if each of their p
 - Each discussion's reply count, participant count and last post are recalculated. With Tags enabled, so is each tag's most recent discussion.
 - Notifications about their posts are removed.
 
+### What is kept after an erasure
+
+The erasure request itself is kept, whether the account was anonymized or deleted, as evidence that the member asked for it. From Flarum 2.1.1, the personal data in it is cleared once it is no longer needed:
+
+- The IP address the request was confirmed from: 90 days after confirmation, or right away when the request is cancelled.
+- The member's reason: 90 days after the request was processed or cancelled, or after it was made if it was never confirmed.
+
+The comment a moderator left when processing the request is kept.
+
+The IP address and browser recorded when an export was downloaded are cleared after 90 days, or when the account of whoever requested the export is erased.
+
 ### Erasing accounts as a moderator
 
 With GDPR enabled, the **Delete** button in a user's controls is replaced by **Erase**. It does not need a request from the member:
@@ -175,7 +187,7 @@ These run daily through the [scheduler](../scheduler.md). You can also run them 
 | --- | --- |
 | `php flarum gdpr:process-erase-requests` | Processes [confirmed requests due for erasure](#automatic-processing) and requeues stuck erasures. |
 | `php flarum gdpr:destroy-exports` | Deletes export archives that have been downloaded or have expired. |
-| `php flarum gdpr:clear-confirmation-ips` | Clears the IP address recorded when a request was confirmed, 90 days after confirmation. |
+| `php flarum gdpr:clear-confirmation-ips` | Clears the IP addresses, browsers and reasons that erasure requests and export downloads record, [after 90 days](#what-is-kept-after-an-erasure). |
 
 ## Using a separate queue
 
