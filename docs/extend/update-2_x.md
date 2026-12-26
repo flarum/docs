@@ -164,7 +164,7 @@ class YourAccessToken extends AccessToken
 
 ### Posts and Responses
 
-* **Post sources.** Posts record how they were made: `posts.created_via` and `posts.created_via_name`. Requests authenticated with the `Authorization` header are marked `api`, and MCP marks `mcp`. Extensions that add another way to post, such as replies by email, can call `RequestUtil::withPostSource($request, new PostSource('key', 'Name'))`. While the "Show how posts were made" setting is on, comment posts have `source` and `sourceName` attributes and the `source` filter works. See [Recording How Posts Were Made](api.md#recording-how-posts-were-made).
+* **Post sources.** Posts record how they were made: `posts.created_via` and `posts.created_via_name`. Requests authenticated with the `Authorization` header are marked `api`, and MCP marks `mcp`. Extensions that add another way to post, such as replies by email, can call `RequestUtil::withPostSource($request, new PostSource('key', 'Name'))`. For users with the `viewPostSource` permission, comment posts have `source` and `sourceName` attributes and the `source` filter works. In 2.1.0 this was a setting for the whole forum, `show_post_source`, which 2.1.1 replaced with the permission. See [Recording How Posts Were Made](api.md#recording-how-posts-were-made).
 * **Streaming responses.** `Flarum\Http\Emitter` now streams a response whose body is a `CallbackStream` (and turns off `zlib.output_compression` for it); every other response is sent as before. `Flarum\Http\EventStream` builds a newline-delimited JSON response, and the lazily loaded `flarum/common/utils/readEventStream` reads it in the browser. See [Streaming Responses](routes.md#streaming-responses).
 
 ### Messages

@@ -215,7 +215,7 @@ Assistants receive the same read, write and destructive labels with each tool, s
 
 ## Posts made through MCP
 
-The forum records which posts were made through MCP. Switch on **Show how posts were made** on the **Basics** page of the admin panel to show it as a small "via MCP" byline next to the author's name. Posts made earlier show it too.
+The forum records which posts were made through MCP. Admins see it as a small "via MCP" byline next to the author's name, and so does anyone you give the **View how posts were made** permission. Posts made earlier show it too. See [Seeing how posts were made](../admin.md#seeing-how-posts-were-made).
 
 When the post was made by an application an admin added on the OAuth Provider page as a confidential client, the byline shows that application's name instead. Any other application could give itself any name, so it is never shown.
 
