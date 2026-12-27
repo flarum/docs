@@ -74,10 +74,11 @@ When an install or update includes one, the extension manager stops while it wor
 ```bash
 composer update vendor/package --with-dependencies
 php flarum migrate
+php flarum assets:publish
 php flarum cache:clear
 ```
 
-For a package on another git server, Composer needs git on your server. An extension installed this way is disabled until you enable it, as usual. **Update all** stops too when it includes such a package: you can try updating the others one at a time.
+Since the run changed nothing, it offers nothing to undo afterwards. For a package on another git server, Composer needs git on your server. An extension installed this way is disabled until you enable it, as usual. **Update all** stops too when it includes such a package: you can try updating the others one at a time.
 
 :::tip For extension authors
 
