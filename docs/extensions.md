@@ -137,7 +137,7 @@ Nothing is deleted during an update: the versions it replaced are kept as rollba
 
 ![The Recent updates tab](/img/docs/extension-manager-history.png)
 
-If an update contains a database change that can't be reversed, it can't be undone.
+If an update contains a database change that can't be reversed, it can't be undone. An update that stopped before changing anything has nothing to undo, so it offers no **Undo this update**.
 
 Rollback copies are kept for 30 days or for the last 5 updates, whichever keeps more, and the copies the latest update needs are never removed. You can change both numbers, see how much space the copies take, and click **Tidy now** under **Rollback copies** on the **This host** tab. The extension manager also tidies them after every update, and once a day through the scheduler (see [`extension-manager:prune`](console.md#extension-manager-prune)).
 
