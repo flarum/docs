@@ -11,7 +11,8 @@ Flarum'u [gösteri forumlarımızdan](https://discuss.flarum.org/d/21101) birind
 Flarum'u kurmadan önce, sunucunuzun gereksinimleri karşılayıp karşılamadığını kontrol etmeniz önemlidir. Flarum'u çalıştırmak için şunlara ihtiyacınız olacak:
 
 - **Apache** (mod_rewrite etkin) veya **Nginx**
-- **PHP 8.3+** with the following extensions: curl, dom, fileinfo, gd, json, mbstring, openssl, tokenizer, zip, session
+- **PHP 8.3+** with the following extensions: curl, dom, fileinfo, gd, iconv, json, mbstring, openssl, session, sodium (from Flarum 2.1), tokenizer, zip
+  - **We recommend the imagick extension too**, for processing uploaded images. Flarum works with gd alone, but with some [limits](config.md#image-processing): it can't read animated WebP images, for example. Flarum only uses imagick once you [turn it on in `config.php`](config.md#image-processing), and still needs gd to install.
 - **One of the following databases**, with the PHP extension for it:
 
   - MySQL 5.7+ / 8.0.30+ (pdo\_mysql)
@@ -30,7 +31,7 @@ The versions above are the minimums Flarum supports, but older releases such as 
 
 - **MySQL 8.4 LTS**
 - **MariaDB 11.8 LTS**
-- **PostgreSQL 15, 16, or 17**
+- **PostgreSQL 15, 16, 17, or 18**
 
 These are the versions Flarum is actively developed and tested against. Note that Flarum treats **MySQL and MariaDB as distinct database drivers** — make sure your `config.php` `driver` matches the server you're actually connecting to.
 
