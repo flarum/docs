@@ -265,10 +265,19 @@ See [Connections in config.php](extensions/ai.md#connections-in-configphp) for e
 
 Flarum resizes and converts uploaded images, such as avatars, tag and group icon images, the logo and the favicon, with one of two PHP image libraries:
 
-* `gd` - the default, included in most PHP installations.
-* `imagick` - ImageMagick, through the `imagick` PHP extension. It reads more kinds of image than GD, including animated WebP, so use it if your host offers it.
+* `imagick` (recommended) - ImageMagick, through the `imagick` PHP extension.
+* `gd` - the default, included in most PHP installations. It's fully supported, but handles fewer images than ImageMagick.
 
-To use ImageMagick, add this to your `config.php`:
+We recommend ImageMagick if your host offers it. With GD:
+
+* Animated WebP images can't be read. Uploading one as an avatar or icon image is refused with a message suggesting a GIF or a still image instead.
+* Most animated GIFs work, but a few that ImageMagick accepts are refused as invalid.
+* Color profiles are dropped, so photos in a wide-gamut format, such as those from recent phones, can look duller.
+* Photos taken with the phone on its side are only turned upright if PHP's `exif` extension is installed.
+
+ImageMagick can take longer and use more memory than GD to resize large animations.
+
+To use ImageMagick, install the PHP extension, then add this to your `config.php`:
 
 ```php
 'intervention' => [
@@ -276,9 +285,9 @@ To use ImageMagick, add this to your `config.php`:
 ],
 ```
 
-If `imagick` is set but the PHP extension isn't loaded, Flarum uses GD instead, without an error. From Flarum 2.1, the **Image Driver** item on the dashboard's status widget shows the library actually in use, as does `php flarum info`. The command line can load different PHP extensions from your web server, so trust the dashboard if the two disagree.
+Whichever library you use must be built with WebP support, because Flarum stores avatars, logos and icon images as WebP. The formats that can be uploaded are the same with both: JPEG, PNG, GIF, WebP and BMP, plus ICO for the favicon.
 
-GD can't read animated WebP at all. On GD, uploading one as an avatar or icon image is refused with a message suggesting a GIF or a still image instead. Animated GIFs work with both libraries.
+If `imagick` is set but the PHP extension isn't loaded, Flarum uses GD instead, without an error. From Flarum 2.1, the **Image Driver** item on the dashboard's status widget shows the library actually in use, as does `php flarum info`. The command line can load different PHP extensions from your web server, so trust the dashboard if the two disagree.
 
 An uploaded image may have at most 24 million pixels (width × height). From Flarum 2.1, an animation's frames are added up, each counting as at least 200 × 200 pixels, so a 500 × 500 GIF may have up to 96 frames. A larger animation is refused with a message asking for smaller dimensions or fewer frames.
 
