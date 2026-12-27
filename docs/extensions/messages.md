@@ -261,3 +261,33 @@ Set these on the **Permissions** page of the admin panel:
 | [Statistics](statistics.md) | The **PM started** and **PM replies** statistics count conversations and the replies in them. |
 | [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, when a message is edited, deleted, restored or deleted forever, with whose it was, each member and group added to or removed from a group conversation, and when a message is reported or its reports dismissed. It never records what a message says. |
 | [GDPR](gdpr.md) | A member's data export includes their messages. Erasing a member deletes their messages, and removes them from copies held by [reports](#reporting-messages); anonymising them removes the IP addresses recorded with their messages and forgets how far they had read each conversation. Nobody, admins included, can message an anonymised member, in a new conversation or an existing one, and they aren't offered when choosing who to message. |
+
+## For developers
+
+From Flarum 2.1.1, your extension can open the message composer with `openMessageComposer()`, for example from a button of its own:
+
+```tsx
+import app from 'flarum/forum/app';
+import Button from 'flarum/common/components/Button';
+import openMessageComposer from 'ext:flarum/messages/forum/utils/openMessageComposer';
+
+<Button onclick={() => openMessageComposer({ recipients: [user], originalContent: 'Hello!' })} disabled={!app.session.user?.canSendAnyMessage()}>
+  {app.translator.trans('acme-example.forum.message_button')}
+</Button>
+```
+
+It takes the composer's attributes, all optional:
+
+| Attribute | What it does |
+| --- | --- |
+| `recipients` | The users the message is for. |
+| `recipientGroups` | The groups the message is for. |
+| `originalContent` | The text the message starts with. |
+| `replyingTo` | The conversation to reply in, instead of starting a new message. |
+| `onsubmit` | Called with the message once it is sent. By default, the member's list of conversations is updated. Pass your own for a reply opened from within its own conversation, to show the message there. |
+
+It returns a promise that resolves to `true` when the composer has opened, or `false` when the member chose to keep what they were already writing.
+
+It doesn't check that the member may send messages, so check that before offering it, as above. The server checks it again, along with the recipients, when the message is sent.
+
+If your extension also works without Messages, list `flarum/messages` as an [optional dependency](../extend/extending-extensions.md), and only offer the button when `'flarum-messages' in flarum.extensions`.
