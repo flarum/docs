@@ -129,6 +129,16 @@ export default class CustomFormModal extends FormModal {
 }
 ```
 
+Screen readers announce a modal by its title. From Flarum 2.1.1, override `labelElement()` to name it by another element, such as a heading in the modal's content:
+
+```js
+labelElement() {
+  return this.element.querySelector('.CustomModal-heading');
+}
+```
+
+The method runs again on every redraw, so the name follows content that changes or loads later. Return `null` if no element names the modal and you set an `aria-label` on the dialog yourself.
+
 More information about methods available to override is available in our [API documentation](https://api.docs.flarum.org/js/2.x/classes/flarum.common_components_modal.modal).
 
 :::info [Flarum CLI](https://github.com/flarum/cli)
