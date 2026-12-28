@@ -217,6 +217,8 @@ public function search(SearchState $state, string $value): void
 
 `compileWheres()` returns the clause with a leading `where `, which `substr()` removes.
 
+To support phrases in quotes, as core does for discussions and posts, read the text with `Flarum\Search\SearchText` (from Flarum 2.1.1). Its `phrases` are what was in quotes, to be found exactly as written, and its `words` are the rest, or all of the text when nothing is quoted. A custom search driver can use it too: the text it is given still has its quotes.
+
 Then, you'll need to register this searcher via the search driver extender:
 
 ```php
