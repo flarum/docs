@@ -9,6 +9,7 @@ This page describes the extension manager up to Flarum 2.0. Flarum 2.1 replaced 
 
 ## Contents
 * Installing, Updating, and Removing Extensions.
+* [Flarum Libraries](#flarum-libraries).
 * [Checking for Updates](#checking-for-updates).
 * [Global Flarum Update](#global-flarum-updates).
 * [Patch-Minor Flarum Updates](#patch-minor-flarum-updates).
@@ -49,6 +50,14 @@ Considering this is still experimental and especially for the sake of easier sup
 
 ### Command Failure
 When a composer command fails (recognised by the exit code), an exception is thrown containing a reason guessed by the exception based on the command output text. Guessed causes render into proper explanatory alert messages on the frontend.
+
+## Flarum Libraries
+
+In **Extension Manager → Find extensions**, select **Libraries** to browse and search Packagist for packages declared as `flarum-library`. Extension Manager offers installation for releases that declare a compatible `flarum/core` requirement. Check the package's documentation for setup, such as adding an extender to your forum's `extend.php`, and use Composer if you need to remove the library.
+
+In **Extension Manager → Installed**, select **Libraries** to see the Composer libraries your forum requires directly. You can see their installed versions and available updates there.
+
+The core admin dashboard also lists installed `flarum-library` packages and their versions under **Tools → System Info**, including on forums where Extension Manager is disabled. The same inventory appears in `php flarum info`.
 
 ## Checking for Updates
 This executes the command `composer outdated -D --format json` which checks for updates of packages directly required in the root `composer.json` and outputs the results in JSON format. Only packages marked as `semver-safe-update` and `update-possible` by composer are displayed.
