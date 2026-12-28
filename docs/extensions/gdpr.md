@@ -69,7 +69,7 @@ The extension adds three permissions on the **Permissions** page of the admin pa
 | Permission | Scope | Description |
 | --- | --- | --- |
 | **Process erasure requests** | Moderate | See confirmed erasure requests and process them with any allowed action. Also lets the holder cancel a pending request. |
-| **Request and receive data exports for other users** | Moderate | Start a data export for another member. The export is delivered to the person who asked for it, not to the member. |
+| **Request and receive data exports for other users** | Moderate | Start a data export for another member. The export is delivered to the person who asked for it, not to the member. From Flarum 2.1.1, only administrators can export another administrator's data, and [the member is emailed](#exporting-data) when someone else exports theirs. |
 | **See anonymized user badges** | View | Show an **Anonymized User** badge on anonymized accounts. Can be granted to guests. |
 
 Erasing an account directly from its user controls is available to whoever can delete users, which by default means administrators only.
@@ -83,6 +83,8 @@ Each member's settings page gets a **Personal data** section with two buttons.
 **Export Data** prepares a ZIP archive of the member's data in the background. When it is ready, the member gets a notification and an email with a download link.
 
 The link works **once** and expires after **one day**. After it has been downloaded or has expired, the archive is deleted from the server by the next run of `gdpr:destroy-exports`. The download records when the file was fetched, with the IP address and browser.
+
+From Flarum 2.1.1, when someone else exports a member's data, the member gets an email saying that a moderator or administrator did so. It doesn't say who, and doesn't include the download link. Members can't turn this email off.
 
 The archive contains:
 
