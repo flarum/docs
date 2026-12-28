@@ -319,7 +319,7 @@ Revokes an access token or a refresh token. Send:
 - `token`;
 - your client credentials, as on the token endpoint. A public client sends only `client_id`.
 
-Revoking either token also revokes the other one issued with it.
+Revoking either token revokes every token that came from the same authorization, even if the token you send has already been refreshed. The client then has to start a new authorization, so don't revoke the old tokens after a refresh.
 
 The response is `200` for unknown tokens, and for tokens of other clients, so the endpoint can't be used to test whether a token exists.
 
