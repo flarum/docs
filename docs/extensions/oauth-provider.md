@@ -83,7 +83,7 @@ The scopes the forum offers are:
 | Scope | What the application gets |
 | --- | --- |
 | `openid` | An identifier for the member. Needed to sign members in. |
-| `profile` | Their display name and avatar. |
+| `profile` | Their username, display name and avatar. |
 | `email` | Their email address, and whether it is confirmed. |
 
 Other extensions can add more.
