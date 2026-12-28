@@ -27,8 +27,6 @@ The Basics page sets how the forum is named and described, its language, its hom
 
 **Short Name**, from Flarum 2.1, is used where the **Forum Title** doesn't fit: under the forum's icon on a phone's home screen, and when someone adds the forum as a search engine in their browser. It is up to 16 characters. Without one, the forum title is used, cut short at a whole word if it is too long.
 
-**Show how posts were made**, from Flarum 2.1, adds a small "via …" byline next to the author of posts that weren't written in the forum itself: "via API" for posts made through the [REST API](rest-api.md) with an API key or access token, or "via MCP" for posts made through the MCP extension. For a [confidential client](extensions/oauth-provider.md#adding-an-application) an admin added, MCP shows the application's name instead. It also lets post searches filter on it with `source:`, for example `source:api`, `source:api,mcp`, or `-source:mcp` for every post except those. It is off by default. Posts record how they were made even while it is off, so turning it on also shows it for posts made before then, back to the upgrade to Flarum 2.1.
-
 ### Search from the browser
 
 From Flarum 2.1, browsers can add the forum as a search engine. A search from the browser's address bar or search box opens the forum's discussion list with the results, and while someone types, the browser can suggest discussions whose titles match. Only discussions that person can see are suggested. There is nothing to set up: the browser lists the forum under its **Short Name** and icon.
@@ -44,6 +42,22 @@ Groups are managed at the top of the **Permissions** page. Select a group to edi
 - **Hide on forum**, which hides the group and its badge from everyone without the **View hidden group badges** permission.
 
 Deleting a group doesn't delete its members.
+
+## Seeing how posts were made
+
+From Flarum 2.1, posts that weren't written in the forum itself can show a small "via …" byline next to their author: "via API" for posts made through the [REST API](rest-api.md) with an API key or access token, or "via MCP" for posts made through the MCP extension. For a [confidential client](extensions/oauth-provider.md#adding-an-application) an admin added, MCP shows the application's name instead.
+
+The **View how posts were made** permission, in the **Read** section of the **Permissions** page, decides who sees it. Only admins do until you give it to other groups, to members or to everyone. It applies to the whole forum, not to single tags.
+
+Those who have it can also filter post searches with `source:`, for example `source:api`, `source:api,mcp`, or `-source:mcp` for every post except those.
+
+Posts record how they were made whoever can see it, so the byline also shows on posts made before you gave the permission, back to the upgrade to Flarum 2.1.
+
+:::info
+
+Flarum 2.1.0 had a **Show how posts were made** setting on the Basics page instead, which showed the byline to everyone. If it was on, updating gives the permission to everyone.
+
+:::
 
 ## The Appearance page
 
