@@ -116,6 +116,8 @@ In safe mode, you can choose extensions that are still allowed to boot. If the `
 
 If `config.php` sets a maintenance mode with the `offline` key, it takes precedence. The page shows the mode it sets, and changes you make here only take effect once `config.php` no longer sets one.
 
+From Flarum 2.1.1, maintenance mode also covers the time between uploading new Flarum files and their database update: see [During an update](config.md#during-an-update).
+
 #### Extension Bisect
 
 If something is broken and you think an extension is to blame, **Begin Bisect** finds out which one:
