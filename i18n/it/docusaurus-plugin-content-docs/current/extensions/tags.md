@@ -31,6 +31,10 @@ A new install has one primary tag, **General**.
 
 Child tags count as secondary tags when Flarum checks [how many tags a discussion has](#how-many-tags-a-discussion-needs).
 
+A child tag is always chosen together with its parent. The tag chooser adds the parent for you. From Flarum 2.1.1, the API refuses a child tag without its parent, for everyone, including admins and members with **Bypass tag requirements**.
+
+Moving a tag under another parent doesn't change the tags of existing discussions. The new parent is added the next time someone edits a discussion's tags in the tag chooser.
+
 ## Managing tags
 
 Manage tags from the **Tags** page, which you open from the extension in the admin panel. It lists **Primary Tags** in their order, with their children below them, then **Secondary Tags** in alphabetical order.
