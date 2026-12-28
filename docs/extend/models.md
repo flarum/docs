@@ -141,7 +141,51 @@ Only successful `up` executions are recorded. A completed migration will not exe
 
 DDL is not universally transactional. A failed toggle can leave successfully applied migrations in place; fix the failure and retry. Flarum retains those successful records and does not repeat their work.
 
-Adding a condition does not repair older migrations that returned early and were already recorded as completed. Publish a new corrective migration for those installations. Similarly, purging another extension's tables does not clear your migration history: conditional migrations are one-time changes, not automatic schema repair.
+Adding a condition does not repair older migrations that returned early and were already recorded as completed. Publish a new corrective migration for those installations. Similarly, purging another extension's tables does not clear your migration history: conditional migrations are one-time changes, not automatic schema repair. The exception is a migration that declares the extension with `dependsOn`, below.
+
+#### Migrations that depend on another extension
+
+:::info
+
+Available from Flarum 2.2.
+
+:::
+
+A migration that holds on to another extension's schema, such as a foreign key to one of its tables, declares that extension with `dependsOn`. The migration then runs only while every extension it lists is enabled, as if `Condition::extensionsEnabled()` were added to its `shouldRun`. When one of them is purged, from the admin panel or with `php flarum migrate:reset --extension=<id>`, the migration is rolled back first, so it doesn't stop that extension's tables from being dropped. This happens whether or not the migration's own extension is enabled. Enabling the purged extension again runs the migration again, once its own extension is enabled too.
+
+```php
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Schema\Builder;
+
+return [
+    'dependsOn' => ['flarum-tags'],
+
+    'up' => function (Builder $schema) {
+        $schema->table('catalogue_records', function (Blueprint $table) {
+            $table->foreign('tag_id')->references('id')->on('tags')->cascadeOnDelete();
+        });
+    },
+
+    'down' => function (Builder $schema) {
+        $schema->table('catalogue_records', function (Blueprint $table) {
+            $table->dropForeign(['tag_id']);
+        });
+    },
+];
+```
+
+Every `Migration::` factory accepts a trailing `dependsOn` argument too, alongside `shouldRun`, which must hold as well when both are given.
+
+Keep these migrations to what the other extension's schema needs, and keep data in your own tables out of their `down`: the other extension can be purged and installed again while yours stays. Rows that point at rows it no longer has can be cleaned up in `up`, when it runs again. Migrations that don't declare `dependsOn` are never rolled back this way, whatever their `shouldRun` checks.
+
+List the extensions in `composer.json` as well, under `require` or `extra.flarum-extension.optional-dependencies`: like a condition, `dependsOn` doesn't set the order in which extensions migrate or roll back.
+
+A rolled-back migration's `up` runs again in full, so permissions or settings it adds go back to their defaults, even if an admin changed them since.
+
+Declare the dependency on every migration that needs it:
+
+- A later migration that changes a table or column a `dependsOn` migration created declares the same extensions, or it stays recorded while the table is dropped and created again without its change.
+- A migration that relies on schema another extension created under `dependsOn` declares that extension's dependencies too. If your migration references a table `acme-catalogue` creates with `'dependsOn' => ['flarum-tags']`, declare `['acme-catalogue', 'flarum-tags']`.
 
 The standard `flarum/testing` harness migrates selected extensions in dependency order and reconciles conditional migrations after their providers are ready. Update the testing package alongside core when using this feature.
 
