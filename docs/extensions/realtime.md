@@ -146,6 +146,8 @@ return [
 | `php-client-timeout` | `3` | Seconds before the backend gives up sending an event. |
 | `max-connections` | `1000` | Maximum concurrent connections. Lower it if the daemon is straining the server. |
 | `max-channels-per-connection` | `100` | Most channels a single connection may subscribe to. A real client needs only a handful, so this is a safety limit against a misbehaving or malicious client; raise it only if a legitimate use pushes a connection past it. |
+| `max-message-size` | `16` | Largest message a client may send to the daemon, in kilobytes. A client that sends more is disconnected. Raise it only if an extension sends larger client events. |
+| `max-client-events-per-second` | `10` | How many client events, such as typing signals, one connection may send per second. Any more are dropped. Raise it only if an extension sends them faster. |
 | `app-key` | derived from your forum's host | Public key the browser and backend authenticate with. |
 | `app-secret` | a random secret, generated on install and stored in the forum's settings | Secret used for private channels and for sending events. Never sent to the browser. |
 
@@ -179,7 +181,7 @@ Find these on the extension's page in the admin panel.
 | --- | --- | --- |
 | **Typing indicator** | On | Shows, in a discussion, that other members are replying, to members with [**View who is typing**](#permissions). When off, typing is neither shown nor sent over the websocket. |
 | **Discussion list typing dots** | On | Shows a small icon on the discussion list next to any discussion guests can see that someone is replying in. No names are shown. |
-| **Discussion list typing dots in restricted tags** | Off | Also shows the icon for discussions in restricted tags, to members who can see those tags. Needs [Tags](tags.md). |
+| **Discussion list typing dots in restricted tags** | Off | Also shows the icon for discussions in restricted tags, to members who can see those tags. From Flarum 2.1.1, a discussion that only some of them can see, such as a hidden one or one that is also in another restricted tag, doesn't show the icon to any of them through that tag. Needs [Tags](tags.md). |
 | **DiscussionList updates** | On | When a discussion gets new activity, a button above the discussion list offers to show it, and the list updates by itself after the interval below. When off, the list only changes when it is reloaded. |
 | **Interval to automatically push new discussion activity** | `10` | In seconds. With `0`, the list never updates by itself: readers click the button to show the new activity. |
 | **Notification toast duration** | `10` | How many seconds a notification that arrives live stays on screen. `0` turns these pop-ups off. |

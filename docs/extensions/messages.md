@@ -47,7 +47,7 @@ Everyone in the group can read the whole conversation, from its first message, i
 
 ### Leaving
 
-Any member of a group conversation can leave it with **Leave conversation**. They no longer see it, or hear about new messages in it. What they wrote stays for the others. When the last member leaves, the conversation and its messages are deleted.
+Any member of a group conversation can leave it with **Leave conversation**. They no longer see it, or hear about new messages in it. What they wrote stays for the others. When the last member leaves, the conversation and its messages are deleted, unless one of its messages has been [reported](#reporting-messages): then nobody can see the conversation, and it is deleted once its last report is gone.
 
 Leaving is for good: the member doesn't get the conversation back through a group it is sent to, now or later, by staying in that group or joining it again. Only whoever started the conversation, or a moderator, can [add them back](#adding-and-removing-members). A conversation sent to a group is never deleted by its members leaving.
 
@@ -57,7 +57,7 @@ A conversation between two members can't be left.
 
 Any member who can write in a group conversation, and can start conversations, can add people to it with **Add people**, in the conversation's menu or its **Details**. Members with **Start conversations with groups** can add groups the same way. Everyone added can read the whole conversation, from its first message. Each person added is checked as a new recipient would be: they must be able to [reply](#members-who-cant-reply), mustn't [refuse new conversations](#refusing-new-conversations), and the conversation can't go past **Recipients per message**. A conversation has at most 10 groups.
 
-Whoever started the conversation, and groups with **Remove people from group conversations** (moderators by default), can take members and groups out of it, with the ✕ beside each in **Details**. Someone taken out loses the conversation as if they had left, even while they are in a group it was sent to; what they wrote stays. Taking out a group takes out those who could only read it through that group. Members leave, rather than take themselves out.
+Whoever started the conversation, and groups with **Remove people from group conversations** (moderators by default), can take members and groups out of it, with the ✕ beside each in **Details**. Whoever started it can only do so while they can start conversations: not while they are [suspended](suspend.md), for example. Someone taken out loses the conversation as if they had left, even while they are in a group it was sent to; what they wrote stays. Taking out a group takes out those who could only read it through that group. Members leave, rather than take themselves out.
 
 Whoever started the conversation can't take out administrators, though: only groups with **Remove people from group conversations** can. Nor can they take out a group when an administrator could only read the conversation through it, unless that administrator is in it by name or through another group it was sent to. The ✕ isn't shown beside administrators or the Admins group; for other groups, the change is refused when they try.
 
@@ -201,11 +201,11 @@ Reported messages appear under **Reported Messages** in the flags dropdown in th
 - **Dismiss Reports**, which removes every report of the message;
 - **Suspend** its author, if they can suspend members.
 
-That is all a report lets them do: they can't edit or delete the message. A member who reports the same message again replaces their earlier report. Reports go when the message is deleted forever, or its author's account is deleted. A member's reports go with their account.
+That is all a report lets them do: they can't edit or delete the message. A member who reports the same message again replaces their earlier report. Reports go when the message is deleted forever, or its author's account is deleted. A member's reports go with their account. Reports stay when everyone leaves the conversation, which is kept, out of everyone's sight, until its last report is gone.
 
 ## Search
 
-Members can find text from their own conversations in the forum's search, where matches appear under **Messages**. Guests never see this section. A deleted message can only be found by its author.
+Members can find text from their own conversations in the forum's search, where matches appear under **Messages**. Guests never see this section. A deleted message can only be found by its author. Putting a phrase in quotes finds it [exactly as written](../admin.md#searching-for-an-exact-phrase).
 
 ## Flood control
 
@@ -242,7 +242,7 @@ Set these on the **Permissions** page of the admin panel:
 | **Message users without messaging permission** | Admins only | Messaging members who can't send messages themselves. They can then reply in that conversation. See [Members who can't reply](#members-who-cant-reply). |
 | **Edit own messages** | Until next reply | Editing messages the member sent, for the time you choose. See [Editing and deleting messages](#editing-and-deleting-messages). |
 | **Delete own messages** | Until next reply | Deleting messages the member sent, for the time you choose; they can restore them for as long. See [Editing and deleting messages](#editing-and-deleting-messages). |
-| **Remove people from group conversations** | Mods | Taking members and groups out of group conversations the member is in, and adding back those who left or were taken out. Whoever started a conversation can do this in it anyway, except to administrators. See [Adding and removing members](#adding-and-removing-members). |
+| **Remove people from group conversations** | Mods | Taking members and groups out of group conversations the member is in, and adding back those who left or were taken out. Whoever started a conversation can do this in it anyway while they can start conversations, except to administrators. See [Adding and removing members](#adding-and-removing-members). |
 | **Delete messages forever** | Admins only | Removing deleted messages for good. |
 | **Send messages without throttling** | Admins only | Sending messages without [flood control](#flood-control). |
 | **View IP addresses of messages** | Admins only | Seeing the IP address each message was sent from. Messages records it for every message. |
@@ -261,3 +261,33 @@ Set these on the **Permissions** page of the admin panel:
 | [Statistics](statistics.md) | The **PM started** and **PM replies** statistics count conversations and the replies in them. |
 | [Audit](audit.md) | The audit log records when a member starts a conversation and each message they send, with an entry for each member and each group it was sent to, when a message is edited, deleted, restored or deleted forever, with whose it was, each member and group added to or removed from a group conversation, and when a message is reported or its reports dismissed. It never records what a message says. |
 | [GDPR](gdpr.md) | A member's data export includes their messages. Erasing a member deletes their messages, and removes them from copies held by [reports](#reporting-messages); anonymising them removes the IP addresses recorded with their messages and forgets how far they had read each conversation. Nobody, admins included, can message an anonymised member, in a new conversation or an existing one, and they aren't offered when choosing who to message. |
+
+## For developers
+
+From Flarum 2.1.1, your extension can open the message composer with `openMessageComposer()`, for example from a button of its own:
+
+```tsx
+import app from 'flarum/forum/app';
+import Button from 'flarum/common/components/Button';
+import openMessageComposer from 'ext:flarum/messages/forum/utils/openMessageComposer';
+
+<Button onclick={() => openMessageComposer({ recipients: [user], originalContent: 'Hello!' })} disabled={!app.session.user?.canSendAnyMessage()}>
+  {app.translator.trans('acme-example.forum.message_button')}
+</Button>
+```
+
+It takes the composer's attributes, all optional:
+
+| Attribute | What it does |
+| --- | --- |
+| `recipients` | The users the message is for. |
+| `recipientGroups` | The groups the message is for. |
+| `originalContent` | The text the message starts with. |
+| `replyingTo` | The conversation to reply in, instead of starting a new message. |
+| `onsubmit` | Called with the message once it is sent. By default, the member's list of conversations is updated. Pass your own for a reply opened from within its own conversation, to show the message there. |
+
+It returns a promise that resolves to `true` when the composer has opened, or `false` when the member chose to keep what they were already writing.
+
+It doesn't check that the member may send messages, so check that before offering it, as above. The server checks it again, along with the recipients, when the message is sent.
+
+If your extension also works without Messages, list `flarum/messages` as an [optional dependency](../extend/extending-extensions.md), and only offer the button when `'flarum-messages' in flarum.extensions`.

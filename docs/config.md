@@ -73,6 +73,7 @@ Here are the options core reads, with what each one does:
     'driver' => 'gd', // the image library: gd or imagick. See "Image processing" below
   ),
   'flarum_announcements.disabled' => false, // hide the announcements widget on the admin dashboard
+  'streaming_warning.disabled' => false, // hide the "Responses held back" warning on the admin dashboard, from Flarum 2.1.1
 );
 ```
 
@@ -167,6 +168,16 @@ To disable it, add the following to your `config.php`:
 ```
 
 When disabled, the widget is hidden from the dashboard, no outbound requests are made to discuss.flarum.org, and the scheduled refresh task is not registered.
+
+### Streaming warning
+
+The admin dashboard warns when the server holds back responses that should reach the browser as they're written: see [Responses held back](troubleshoot.md#responses-held-back). The fix is in the server's configuration. If your host can't change it, you can hide the warning from Flarum 2.1.1 by adding the following to your `config.php`:
+
+```php
+'streaming_warning.disabled' => true,
+```
+
+This only hides the warning, and stops the dashboard checking for the problem. Responses are still held back until the server is set up to stream them.
 
 ### Framing the forum
 
@@ -300,6 +311,14 @@ Flarum has a maintenance mode that can be enabled by setting the `offline` key i
 * `safe` - Only admins can access the forum, and no extensions are booted.
 
 Low maintenance and safe mode can also be set on the admin panel's [Advanced page](admin.md#maintenance). While `config.php` sets a mode, it takes precedence over the one chosen there.
+
+#### During an update
+
+Between new Flarum files arriving and their database update finishing, Flarum can't serve the forum. Without maintenance mode, everyone gets the "Update Flarum" page, which asks for the database credentials to run the update.
+
+From Flarum 2.1.1, any maintenance mode keeps the maintenance page up for that time instead. To finish the update, run `php flarum migrate`, or open your forum's address with `?update` at the end (for example `https://example.com/?update`) to get the "Update Flarum" page. The [extension manager](extensions.md#extension-manager) finishes its own updates as before.
+
+Turn maintenance mode on before uploading the new files: once an update is waiting, the admin panel can't be reached to change it.
 
 ### FontAwesome
 

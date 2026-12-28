@@ -129,6 +129,16 @@ export default class CustomFormModal extends FormModal {
 }
 ```
 
+Screen readers announce a modal by its title. From Flarum 2.1.1, override `labelElement()` to name it by another element, such as a heading in the modal's content:
+
+```js
+labelElement() {
+  return this.element.querySelector('.CustomModal-heading');
+}
+```
+
+The method runs again on every redraw, so the name follows content that changes or loads later. Return `null` if no element names the modal and you set an `aria-label` on the dialog yourself.
+
 More information about methods available to override is available in our [API documentation](https://api.docs.flarum.org/js/2.x/classes/flarum.common_components_modal.modal).
 
 :::info [Flarum CLI](https://github.com/flarum/cli)
@@ -158,7 +168,8 @@ To ask the user to confirm an action, use `app.confirm()` rather than the browse
 
 ```js
 const confirmed = await app.confirm({
-  message: app.translator.trans('acme.forum.delete_confirmation'),
+  title: app.translator.trans('acme.forum.delete_confirmation_title'), // Delete this item?
+  message: app.translator.trans('acme.forum.delete_confirmation'), // This action cannot be undone.
   confirmText: app.translator.trans('acme.forum.delete_button'),
   danger: true,
 });
@@ -166,14 +177,16 @@ const confirmed = await app.confirm({
 if (!confirmed) return;
 ```
 
+Ask a short question in `title` and say what will happen in `message`. When there is nothing to explain, leave out `title` and ask the question in `message`, for example "Delete this post?".
+
 It takes these options:
 
 | Option | Description |
 | --- | --- |
-| `message` | The question, or what will happen if the user confirms. Required. |
-| `title` | A heading. Without one, the dialog shows only the message. |
+| `message` | What will happen if the user confirms, or the question itself when there is no `title`. Required. |
+| `title` | The question, kept short. Without one, the dialog shows only the message. |
 | `details` | Anything to show under the message, such as a list of what will change. |
-| `confirmText` | The confirm button's label. Name the action ("Delete", "Revoke") rather than "OK". Defaults to "Confirm". |
+| `confirmText` | The confirm button's label. Use just the verb ("Delete", "Revoke"), not "OK" or the whole question again. Defaults to "Confirm". |
 | `cancelText` | The cancel button's label. Defaults to "Cancel". |
 | `danger` | Styles the confirm button as destructive. |
 
@@ -184,7 +197,7 @@ A few things to know:
 - The promise resolves `true` only when the user presses the confirm button. Cancel, Escape, a click on the backdrop, the close button, or anything else that closes the dialog (such as a page change) resolves `false`.
 - It opens on top of any modal that is already open, so you can confirm from inside your own modal. It resolves only once it has closed, so your modal can call `this.hide()` straight after.
 - Cancel has the first focus, so pressing Enter doesn't confirm by accident.
-- On phones, it shows as a sheet at the bottom of the screen.
+- On phones, it shows as a sheet at the bottom of the screen, with the confirm button above Cancel.
 - Its component, `flarum/common/components/ConfirmModal`, is [code split](code-splitting.md). Use `app.confirm()` rather than showing the component yourself.
 
 ## Composer
