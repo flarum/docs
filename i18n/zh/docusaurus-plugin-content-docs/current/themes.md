@@ -7,10 +7,29 @@
 [管理面板](admin.md) 的「外观」页面是自定义论坛的绝佳起点。在这里，您可以：
 
 - 选择主题颜色
-- 切换夜间模式和彩色导航栏。
+- Choose the [color scheme](#color-schemes) and toggle a colored header
 - 上传标志和站点图标（浏览器标签中显示的图标）。
 - 在自定义页眉和页脚添加 HTML。
 - 添加 [自定义LESS/CSS](#css-主题) 来改变元素的显示方式。
+
+## Color Schemes
+
+Flarum comes with light and dark color schemes, each with a high contrast version. **System preference** follows the light or dark setting of the visitor's device. Extensions can add more.
+
+On the Appearance page, you decide:
+
+- **The default**: select a preview to choose what everyone sees until they pick for themselves.
+- **Which schemes to offer**: use the **Offer** switch under each preview. The default is always offered, and System preference needs both Light Mode and Dark Mode. Anyone using a scheme you turn off gets the default.
+- **Allow users to choose their own color scheme**: turn this off to give everyone the default.
+- **Show color scheme selector in the header**: guests can only switch from here. Members can also switch in their settings.
+
+Some people need a high contrast scheme to read your forum, so consider leaving those available.
+
+:::info
+
+Before Flarum 2.1.1, choosing any default other than System preference also stopped users from choosing. Forums set up that way stay locked after updating, until you turn on **Allow users to choose their own color scheme**.
+
+:::
 
 ## FontAwesome
 
