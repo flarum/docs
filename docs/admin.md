@@ -101,6 +101,17 @@ Search ignores upper and lower case on every database. From Flarum 2.1, that inc
 
 **Minimum Search Length** is how many characters someone has to type before search results start loading. It is 3 by default. Lower it for languages with short words, such as Chinese, Japanese or Korean, where 1 or 2 is common; shorter searches match more loosely and send more requests to the database. With MySQL and MariaDB's default word-based search, discussion and post searches don't find words shorter than the database's minimum word length (3 by default) unless CJK search is turned on, so lowering the setting alone won't help there. The admin panel's own search doesn't use the database, so it isn't affected by a higher minimum, and searches from one character when CJK search is on.
 
+### Searching for an exact phrase
+
+Members can put a phrase in quotes to find it exactly as written, in discussions, posts and private messages. For example, `"red apple pie"` only finds text with those words next to each other, in that order. Capital letters make no difference, but punctuation has to match. Words outside the quotes are searched for as usual, and the phrase has to be there too.
+
+- A phrase isn't found when part of it is formatted differently, such as one word in bold, or when it runs over a line break.
+- On MySQL and MariaDB, a phrase made up only of very short or very common words, such as `"to be"`, finds nothing. One that starts or ends with such a word may also find it at the end or start of a longer word: `"he said"` can find *she said*.
+- On PostgreSQL, one or two very common words on their own, such as `"to be"`, find nothing.
+- Only the first eight quoted phrases in a search are matched exactly.
+
+This is how Flarum's own search works. Another search driver may treat quotes differently.
+
 ### Maintenance
 
 Puts the forum into one of the [maintenance modes](config.md#maintenance-modes):

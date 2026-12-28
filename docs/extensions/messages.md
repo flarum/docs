@@ -205,7 +205,7 @@ That is all a report lets them do: they can't edit or delete the message. A memb
 
 ## Search
 
-Members can find text from their own conversations in the forum's search, where matches appear under **Messages**. Guests never see this section. A deleted message can only be found by its author.
+Members can find text from their own conversations in the forum's search, where matches appear under **Messages**. Guests never see this section. A deleted message can only be found by its author. Putting a phrase in quotes finds it [exactly as written](../admin.md#searching-for-an-exact-phrase).
 
 ## Flood control
 
