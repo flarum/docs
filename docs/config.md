@@ -73,6 +73,7 @@ Here are the options core reads, with what each one does:
     'driver' => 'gd', // the image library: gd or imagick. See "Image processing" below
   ),
   'flarum_announcements.disabled' => false, // hide the announcements widget on the admin dashboard
+  'streaming_warning.disabled' => false, // hide the "Responses held back" warning on the admin dashboard, from Flarum 2.1.1
 );
 ```
 
@@ -167,6 +168,16 @@ To disable it, add the following to your `config.php`:
 ```
 
 When disabled, the widget is hidden from the dashboard, no outbound requests are made to discuss.flarum.org, and the scheduled refresh task is not registered.
+
+### Streaming warning
+
+The admin dashboard warns when the server holds back responses that should reach the browser as they're written: see [Responses held back](troubleshoot.md#responses-held-back). The fix is in the server's configuration. If your host can't change it, you can hide the warning from Flarum 2.1.1 by adding the following to your `config.php`:
+
+```php
+'streaming_warning.disabled' => true,
+```
+
+This only hides the warning, and stops the dashboard checking for the problem. Responses are still held back until the server is set up to stream them.
 
 ### Framing the forum
 
