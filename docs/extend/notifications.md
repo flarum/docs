@@ -91,6 +91,45 @@ return [
 
 Your notification is coming together nicely! Just a few things left to do!
 
+### Reading a Notification With Its Post
+
+From Flarum 2.2, a notification that tells the user about a post can be marked as read when they read that post in its discussion, or mark its discussion as read. The bundled extensions do this for mentions and for new posts in followed discussions. To have it for your own type, implement `Flarum\Notification\Blueprint\AboutPostInterface`.
+
+If the notification's subject is the post, add the `AboutSubjectPost` trait too, and there is nothing else to write:
+
+```php
+use Flarum\Notification\AlertableInterface;
+use Flarum\Notification\Blueprint\AboutPostInterface;
+use Flarum\Notification\Blueprint\AboutSubjectPost;
+
+class PostAssignedBlueprint implements AboutPostInterface, AlertableInterface
+{
+    use AboutSubjectPost;
+
+    // getSubject() returns the post
+}
+```
+
+Otherwise, write the interface's `matchPost()` method. It receives a query on the `posts` table, and limits it to the post that a row of `notifications` is about. `Notification::dataInteger()` reads a number from what your `getData()` returned. This is how Subscriptions does it, whose notifications have the discussion as their subject and the post's number in their data:
+
+```php
+use Flarum\Notification\Notification;
+use Illuminate\Database\Query\Builder;
+
+public static function matchPost(Builder $posts): void
+{
+    $posts
+        ->whereColumn('posts.discussion_id', 'notifications.subject_id')
+        ->where('posts.number', Notification::dataInteger('postNumber'));
+}
+```
+
+The query runs for each of the user's unread notifications of that type, so match on the post's ID, or on its discussion and number, which are indexed.
+
+Only do this when reading the post tells the user what the notification would. Someone liking a post isn't visible from having read it, so Likes leaves the interface out.
+
+Flarum dispatches `Flarum\Notification\Event\ReadWithPosts` when it reads notifications this way, with the user and the IDs of the notifications.
+
 ### Mailable Notifications
 
 In addition to registering our notification to send by email, if we actually want it to send, we need to provide a bit more information: namely, code for generating the email subject and body.

@@ -128,7 +128,7 @@ Deck works on its own, and picks up more when these extensions are enabled:
 | Extension | What it adds to Deck |
 | --- | --- |
 | [Realtime](realtime.md) | Columns update as things happen instead of on a timer, and the [Typing activity](#typing-activity) column becomes available. |
-| Subscriptions | A **Following** column of the discussions the member follows, which also replaces **All discussions** in the default deck. |
+| [Subscriptions](subscriptions.md) | A **Following** column of the discussions the member follows, which also replaces **All discussions** in the default deck. |
 | Tags | A **Tag** column, where the member searches for a tag to follow. |
 | Flags | A **Flagged Posts** column, for members who can see flags. It lists the posts with open flags, most recently flagged first, with the flag controls on each one. |
 | [Messages](messages.md) | A **Messages** column of the member's conversations. It is the same list as the Messages page, so reading a conversation in either place updates the other. |
