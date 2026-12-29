@@ -26,8 +26,6 @@ The Basics page sets how the forum is named and described, its language, its hom
 
 **Short Name**, from Flarum 2.1, is used where the **Forum Title** doesn't fit: under the forum's icon on a phone's home screen, and when someone adds the forum as a search engine in their browser. It is up to 16 characters. Without one, the forum title is used, cut short at a whole word if it is too long.
 
-**Show how posts were made**, from Flarum 2.1, adds a small "via …" byline next to the author of posts that weren't written in the forum itself: "via API" for posts made through the [REST API](rest-api.md) with an API key or access token, or "via MCP" for posts made through the MCP extension. For a [confidential client](extensions/oauth-provider.md#adding-an-application) an admin added, MCP shows the application's name instead. It also lets post searches filter on it with `source:`, for example `source:api`, `source:api,mcp`, or `-source:mcp` for every post except those. It is off by default. Posts record how they were made even while it is off, so turning it on also shows it for posts made before then, back to the upgrade to Flarum 2.1.
-
 ### Search from the browser
 
 From Flarum 2.1, browsers can add the forum as a search engine. A search from the browser's address bar or search box opens the forum's discussion list with the results, and while someone types, the browser can suggest discussions whose titles match. Only discussions that person can see are suggested. There is nothing to set up: the browser lists the forum under its **Short Name** and icon.
@@ -44,12 +42,28 @@ Groups are managed at the top of the **Permissions** page. Select a group to edi
 
 Deleting a group doesn't delete its members.
 
+## Seeing how posts were made
+
+From Flarum 2.1, posts that weren't written in the forum itself can show a small "via …" byline next to their author: "via API" for posts made through the [REST API](rest-api.md) with an API key or access token, or "via MCP" for posts made through the MCP extension. For a [confidential client](extensions/oauth-provider.md#adding-an-application) an admin added, MCP shows the application's name instead.
+
+The **View how posts were made** permission, in the **Read** section of the **Permissions** page, decides who sees it. Only admins do until you give it to other groups, to members or to everyone. It applies to the whole forum, not to single tags.
+
+Those who have it can also filter post searches with `source:`, for example `source:api`, `source:api,mcp`, or `-source:mcp` for every post except those.
+
+Posts record how they were made whoever can see it, so the byline also shows on posts made before you gave the permission, back to the upgrade to Flarum 2.1.
+
+:::info
+
+Flarum 2.1.0 had a **Show how posts were made** setting on the Basics page instead, which showed the byline to everyone. If it was on, updating gives the permission to everyone.
+
+:::
+
 ## The Appearance page
 
 Besides the forum's colors and custom CSS, the Appearance page sets its logos and icons:
 
 - **Logo** and **Dark mode logo**, shown in the header.
-- **Email logo**, shown at the top of emails. Without one, emails use a copy of the logo.
+- **Email logo**, shown at the top of emails. Without one, emails use a copy of the logo. From Flarum 2.1.1, **Email logo height** sets how tall it is in emails, from 20 to 100 pixels (60 by default). To show an email logo you uploaded before 2.1.1 taller than 60 pixels, upload it again so it stays sharp.
 - **Favicon**, shown in browser tabs and bookmarks. A square image at least 48 pixels across stays sharp, and an `.ico` file works too. Flarum also stores it as an `.ico` for older browsers and other software.
 - **App Icon**, which phones show when someone adds the forum to their home screen. Upload a square image at least 512 pixels across. The page previews it as iPhones and Android show it, and **App Icon Background** fills its transparent parts on iPhones and iPads, and the space around it on Android. Without a favicon, the app icon is used as the favicon too.
 
@@ -100,6 +114,17 @@ Search ignores upper and lower case on every database. From Flarum 2.1, that inc
 
 **Minimum Search Length** is how many characters someone has to type before search results start loading. It is 3 by default. Lower it for languages with short words, such as Chinese, Japanese or Korean, where 1 or 2 is common; shorter searches match more loosely and send more requests to the database. With MySQL and MariaDB's default word-based search, discussion and post searches don't find words shorter than the database's minimum word length (3 by default) unless CJK search is turned on, so lowering the setting alone won't help there. The admin panel's own search doesn't use the database, so it isn't affected by a higher minimum, and searches from one character when CJK search is on.
 
+### Searching for an exact phrase
+
+Members can put a phrase in quotes to find it exactly as written, in discussions, posts and private messages. For example, `"red apple pie"` only finds text with those words next to each other, in that order. Capital letters make no difference, but punctuation has to match. Words outside the quotes are searched for as usual, and the phrase has to be there too.
+
+- A phrase isn't found when part of it is formatted differently, such as one word in bold, or when it runs over a line break.
+- On MySQL and MariaDB, a phrase made up only of very short or very common words, such as `"to be"`, finds nothing. One that starts or ends with such a word may also find it at the end or start of a longer word: `"he said"` can find _she said_.
+- On PostgreSQL, one or two very common words on their own, such as `"to be"`, find nothing.
+- Only the first eight quoted phrases in a search are matched exactly.
+
+This is how Flarum's own search works. Another search driver may treat quotes differently.
+
 ### Maintenance
 
 Puts the forum into one of the [maintenance modes](config.md#maintenance-modes):
@@ -114,6 +139,8 @@ Puts the forum into one of the [maintenance modes](config.md#maintenance-modes):
 In safe mode, you can choose extensions that are still allowed to boot. If the `safe_mode_extensions` key in `config.php` lists them, that list is used instead.
 
 If `config.php` sets a maintenance mode with the `offline` key, it takes precedence. The page shows the mode it sets, and changes you make here only take effect once `config.php` no longer sets one.
+
+From Flarum 2.1.1, maintenance mode also covers the time between uploading new Flarum files and their database update: see [During an update](config.md#during-an-update).
 
 #### Extension Bisect
 

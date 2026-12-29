@@ -224,6 +224,26 @@ Some actions are deliberately not logged to avoid duplicates:
 - `post.approved` — a post was approved (payload: discussion ID, post ID).
 - `discussion.approved` — a discussion was approved (logged when its first post is approved; payload: discussion ID).
 
+### Flarum Extension Manager
+
+These actions cover the extension manager's installs, updates and removals (each one a run), started from the admin page or with [`extension-manager:update`](../console.md#extension-manager-update), and the changes made on its admin page. They are recorded from Flarum 2.1.1.
+
+- `extension_manager.run_started` — an install, update or removal was started (payload: run ID, `install`, `update` or `remove`, package names).
+- `extension_manager.run_finished` — it finished (payload as above, plus every package that changed, dependencies included, with its old and new version, and when it ended).
+- `extension_manager.run_failed` — it failed (payload as for `run_started`, plus the step it failed at and when it ended). The error message is never logged, since it can quote anything.
+- `extension_manager.run_stopped` — an administrator stopped it (payload as for `run_started`, plus when it ended). Attributed to whoever stopped it.
+- `extension_manager.run_rolled_back` — it was undone (payload as for `run_started`, plus whether it undid itself after a problem, with the step that failed, and when it ended). Attributed to whoever undid it, or to whoever started it when it undid itself.
+- `extension_manager.repository_added` — a package source was added (payload: type, host, whether it is a folder on the server). The rest of the address is never logged, since it can contain a key.
+- `extension_manager.repository_removed` — a package source was removed (payload: host, whether it is a folder on the server).
+- `extension_manager.credential_saved` — a credential for a package source was saved (payload: kind, host). The credential and its username are never logged.
+- `extension_manager.credential_removed` — a credential was removed (payload as above).
+- `extension_manager.stability_changed` — the minimum stability was changed (payload: minimum stability, whether stable versions are preferred).
+- `extension_manager.php_path_changed` — the command-line PHP that updates use was changed (payload: path, whether it is found automatically).
+- `extension_manager.retention_changed` — how long rollback copies are kept was changed (payload: days, number of updates).
+- `extension_manager.copies_pruned` — old rollback copies and run records were removed with **Tidy now** (payload: number removed, bytes freed). The automatic tidying isn't logged.
+
+How a run ended is logged by the next request to the forum, or by the next run, because the process that ends it may still have the replaced code loaded. On a quiet forum that can be a while later: the entry's payload has the time it really ended. For a run started on the admin page, these entries keep the right actor, but their client is `unknown` and they have no IP address. Very rarely, an ending is not logged, when the request that was about to log it is cut off.
+
 ### Flarum Flags
 
 - `post.flagged` — a post was flagged by a user (payload: reason). Approval/Akismet flags are not logged.
