@@ -202,7 +202,7 @@ Some actions are deliberately not logged to avoid duplicates:
 - `user.avatar_changed` — a user avatar was replaced.
 - `user.avatar_removed` — a user avatar was removed.
 - `user.created` — an account was created.
-- `user.deleted` — an account was permanently deleted.
+- `user.deleted` — an account was permanently deleted. From Flarum 2.1.2, this includes accounts deleted through GDPR, which log [`user.gdpr_deleted`](#flarum-gdpr) as well.
 - `user.email_bounced` — mail to a user's address bounced permanently, as reported by the [mail provider](../mail.md#bounce-handling) (payload: reason). Recorded for each account using the address; when none does, one entry records the address instead.
 - `user.email_complained` — a user marked mail from the forum as spam, as reported by the mail provider. Recorded for each account using the address; when none does, one entry records the address instead.
 - `user.email_changed` — a user email changed (payload: old email, new email).
