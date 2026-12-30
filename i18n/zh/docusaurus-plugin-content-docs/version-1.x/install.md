@@ -59,18 +59,18 @@ Archives are only available for the latest Flarum 1.x release. Older archives ar
 
 | Flarum 版本                              | PHP 版本              | Public 路径 | 格式                     | 归档                                                                                                                                                                                                                                                 |
 | -------------------------------------- | ------------------- | --------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.8.23 | 8.5 | 无         | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.5.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.5.tar.gz) |
-| 1.8.23 | 8.5 | 无         | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.5.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.5.zip)                       |
-| 1.8.23 | 8.5 | 有         | TAR.GZ | [flarum-v1.8.23-php8.5.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.5.tar.gz)                             |
-| 1.8.23 | 8.5 | 有         | ZIP                    | [flarum-v1.8.23-php8.5.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.5.zip)                                                   |
-| 1.8.23 | 8.4 | 无         | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.4.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.4.tar.gz) |
-| 1.8.23 | 8.4 | 无         | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.4.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.4.zip)                       |
-| 1.8.23 | 8.4 | 有         | TAR.GZ | [flarum-v1.8.23-php8.4.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.4.tar.gz)                             |
-| 1.8.23 | 8.4 | 有         | ZIP                    | [flarum-v1.8.23-php8.4.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.4.zip)                                                   |
-| 1.8.23 | 8.3 | 无         | TAR.GZ | [flarum-v1.8.23-no-public-dir-php8.3.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.3.tar.gz) |
-| 1.8.23 | 8.3 | 无         | ZIP                    | [flarum-v1.8.23-no-public-dir-php8.3.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-no-public-dir-php8.3.zip)                       |
-| 1.8.23 | 8.3 | 有         | TAR.GZ | [flarum-v1.8.23-php8.3.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.3.tar.gz)                             |
-| 1.8.23 | 8.3 | 有         | ZIP                    | [flarum-v1.8.23-php8.3.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.23/flarum-v1.8.23-php8.3.zip)                                                   |
+| 1.8.24 | 8.5 | 无         | TAR.GZ | [flarum-v1.8.24-no-public-dir-php8.5.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.5.tar.gz) |
+| 1.8.24 | 8.5 | 无         | ZIP                    | [flarum-v1.8.24-no-public-dir-php8.5.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.5.zip)                       |
+| 1.8.24 | 8.5 | 有         | TAR.GZ | [flarum-v1.8.24-php8.5.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.5.tar.gz)                             |
+| 1.8.24 | 8.5 | 有         | ZIP                    | [flarum-v1.8.24-php8.5.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.5.zip)                                                   |
+| 1.8.24 | 8.4 | 无         | TAR.GZ | [flarum-v1.8.24-no-public-dir-php8.4.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.4.tar.gz) |
+| 1.8.24 | 8.4 | 无         | ZIP                    | [flarum-v1.8.24-no-public-dir-php8.4.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.4.zip)                       |
+| 1.8.24 | 8.4 | 有         | TAR.GZ | [flarum-v1.8.24-php8.4.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.4.tar.gz)                             |
+| 1.8.24 | 8.4 | 有         | ZIP                    | [flarum-v1.8.24-php8.4.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.4.zip)                                                   |
+| 1.8.24 | 8.3 | 无         | TAR.GZ | [flarum-v1.8.24-no-public-dir-php8.3.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.3.tar.gz) |
+| 1.8.24 | 8.3 | 无         | ZIP                    | [flarum-v1.8.24-no-public-dir-php8.3.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-no-public-dir-php8.3.zip)                       |
+| 1.8.24 | 8.3 | 有         | TAR.GZ | [flarum-v1.8.24-php8.3.tar.gz](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.3.tar.gz)                             |
+| 1.8.24 | 8.3 | 有         | ZIP                    | [flarum-v1.8.24-php8.3.zip](https://github.com/flarum/installation-packages/releases/download/v1.8.24/flarum-v1.8.24-php8.3.zip)                                                   |
 
 ### 使用命令行安装
 
