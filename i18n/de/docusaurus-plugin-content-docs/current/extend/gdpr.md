@@ -251,6 +251,13 @@ GDPR dispatches events in the `Flarum\Gdpr\Events` namespace that you can [liste
 
 `Erased` carries the username and email as they were before the erasure, because the user model no longer has them. `mode` is `anonymization` or `deletion`.
 
+From Flarum 2.1.2, erasing an account by **deletion** also dispatches core's own events, as deleting a user without GDPR does:
+
+- `Flarum\User\Event\Deleting`, before any data is removed. A listener that throws stops the erasure.
+- `Flarum\User\Event\Deleted`, right after `Erased`, once the erasure is committed.
+
+Their `actor` is whoever processed the erasure. A scheduled erasure has none: `Deleting` then carries a `Flarum\User\Guest`, and `Deleted` carries `null`. Anonymizing an account dispatches neither, as the account still exists. If you listen for both `Deleted` and `Erased`, a deletion reaches you twice.
+
 Erasure and export run in queued jobs, so these events are usually handled outside the web request that started them.
 
 ## Extender reference

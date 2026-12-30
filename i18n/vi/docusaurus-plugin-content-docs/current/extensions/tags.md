@@ -117,6 +117,8 @@ Choose how long authors have under **Allow tag editing** on the **Permissions** 
 
 A member can only add a tag they could start a discussion in. The same limits apply as when starting a discussion, unless they have **Bypass tag requirements**.
 
+Tags already on the discussion stay selected, including those the member couldn't start a discussion in, until they remove them. If an extension hides a tag from the member, that tag stays on the discussion when they change the others. A parent tag can't be removed while a child tag hidden from them needs it.
+
 Each change adds a post to the discussion, such as "Toby added the Feedback tag". Changes made in a row by the same member are combined into one post, and a change that is undone removes the post.
 
 ## Browsing tags

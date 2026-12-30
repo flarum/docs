@@ -79,6 +79,16 @@ location = /favicon.ico {
 }
 ```
 
+### The Logo on Phones
+
+On a phone, the header shows the page's navigation, such as **All Discussions**, and the logo is in the menu. From Flarum 2.1.2, **Show the logo in the header on phones** puts the logo in the header instead. The navigation, or the scrubber in a discussion, moves to a row below it, which hides while you scroll down and comes back when you scroll up.
+
+It is off by default. It is also new, so how it looks and works may still change.
+
+A phone held sideways has no height to spare for the row, so it keeps the navigation in the header and the logo in the menu. Tablets and computers look the same whether it is on or off.
+
+If a theme turns this on or off itself, the page shows its choice, marked as set by that theme, but it can't be changed there.
+
 ### Open as an App
 
 From Flarum 2.1, **Open as an app from the home screen** makes phones open the forum from their home screen in a window of its own, without the browser's toolbar. While it loads, they show a splash screen: the app icon on the splash screen background, the same on iPhones, iPads and Android. Opened this way, the forum also gets pull-to-refresh, since home-screen apps have no reload button.

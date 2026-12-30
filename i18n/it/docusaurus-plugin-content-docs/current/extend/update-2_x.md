@@ -6,6 +6,18 @@ If you need help applying these changes or using new features, please start a di
 
 :::
 
+## 2.1.2 Changes
+
+### Logo in the Phone Header
+
+Admins can now show the forum's logo in the header on phones, with the page's navigation in a row below it. It is a trial, off by default, and pages look the same as before while it is off. To work with it on, a theme or extension that changes the phone header may need to:
+
+- **Style both logos.** The one in the phone header is outside `#home-link`. Use the `Header-logo` class, which the images in both have.
+- **Leave room for the row.** Add `var(--title-row-offset, 0px)` to `--header-height-phone` for anything that stays below the header on phones.
+- **Update a copied view.** A theme that overrides the `flarum::frontend.forum` view with its own copy needs core's changes to it, or the setting does nothing.
+
+`(new Extend\Theme())->phoneHeaderLogo()` turns it on or off from an extension, and the new `Logo` component (`flarum/forum/components/Logo`) and `flarum.forum::frontend.logo` view render the logo in both places. See [Logo in the Phone Header](theme.md#logo-in-the-phone-header).
+
 ## 2.1 Changes
 
 ![Flarum 2.1: your forum, connected. AI connections, MCP server, OAuth + OpenID Connect, installable web app.](/img/docs/flarum-2.1-header.png)
@@ -151,6 +163,8 @@ class YourAccessToken extends AccessToken
 - **Extension Manager events.** From 2.1.1, `flarum/extension-manager` dispatches events in `Flarum\ExtensionManager\Event`. They replace the `Installed`, `Updated`, `Removed` and `FlarumUpdated` events of 2.0, which no longer exist.
   - `RunStarted`, `RunFinished`, `RunFailed`, `RunStopped` and `RunRolledBack` extend `RunEvent`, with what was asked for (`$mode`, `$packages`), the package changes Composer planned (`$changes`), and who did it (`$actor`, which is `null` for a run from the command line). Only `RunStarted` is dispatched where it happens. The others come from a later request, by anyone, so use `$actor` and not the request's. Each is dispatched at most once.
   - `RepositoryAdded`, `RepositoryRemoved`, `CredentialSaved`, `CredentialRemoved`, `StabilityChanged`, `PhpPathChanged`, `RetentionChanged` and `CopiesPruned` report what an administrator changed. They never contain a credential, but the `$url` of a package source can still have a key in it that couldn't be recognized, so don't show it to anyone but administrators.
+- **Password confirmations.** From 2.1.2, wrong passwords given to confirm an action, such as changing the email address, are limited to 5 in 5 minutes per user, after which the API answers 429. If your extension asks for the user's password, check it with `Flarum\User\PasswordConfirmation` to get the same limit. See [Limiting password confirmations](api-throttling.md#limiting-password-confirmations).
+  - `Flarum\Api\Resource\UserResource` and `Flarum\Gdpr\Api\Resource\ErasureRequestResource` take it as a new last constructor argument, which matters only if you extend them and override the constructor.
 - **Test helpers.** Core and bundled extensions publish test helpers under `Flarum\<Package>\Testing`, for testing your integration with them. See [Bundled backend helpers](testing.md#bundled-backend-helpers).
 - **Narrowing filters.** A filter that narrows the list people are on, rather than choosing another list, implements `Flarum\Search\Filter\RefineFilterInterface`. See [Filters that narrow a list](search.md#filters-that-narrow-a-list).
 - **Discussions `group` filter.** Core now filters discussions by their authors' groups, with the `group` filter key and the `group:` gambit. An extension that registers its own `group` filter on discussions will clash with it.
@@ -160,6 +174,7 @@ class YourAccessToken extends AccessToken
 - **Translations.** A key missing from the user's language now falls back to the forum's default language.
 - **`requiredOnUpdate()`.** In 2.0, `requiredOnUpdate()` on an API resource field made it required when creating, not when updating. It now requires the field in every update request, partial ones included, and not on create. If you used it to require a field on create, use `requiredOnCreate()`. See [API](api.md).
 - **`EmailChanged`.** `Flarum\User\Event\EmailChanged` now carries `$oldEmail` and `$newEmail`, the addresses as they were when the email changed. Read those rather than `$event->user->email` or `getOriginal()`, which can already reflect later saves by the time a listener runs.
+- **`PasswordConfirmationFailed`.** From 2.1.2, core dispatches `Flarum\User\Event\PasswordConfirmationFailed` when a signed-in user gives a wrong password, or none, to confirm an action, such as changing their email address. It carries only the `$user`. It isn't dispatched for attempts refused after too many wrong passwords.
 - **Slugs.** `slug()` has a new `SluggingMode.UTF8_FOLDED` mode, which strips accents from Latin letters and keeps other scripts. Its default mode is unchanged. The Tags extension now suggests tag slugs with the new mode. See [Model Slugging](slugging.md).
 - **Stricter API parameters.** The API now answers 400 for a malformed `include`, `page` or `filter[q]`, for page parameters it can't honour, and for a filter on a resource that has no searcher, and a user or discussion ID that isn't a valid number finds nothing. Clients that sent such requests and relied on them being ignored must fix them. See [Pagination](api.md#pagination).
 - **Framing.** Forum and admin responses now send `Content-Security-Policy: frame-ancestors 'self'`, configurable with `headers.frameAncestors` in `config.php`. A route your extension wants other sites to frame needs the new `FrameAncestors` extender. See [Letting Other Sites Frame a Route](routes.md#letting-other-sites-frame-a-route).

@@ -11,6 +11,7 @@ The Realtime extension (`flarum/realtime`) pushes activity to the forum as it ha
 Once it is running:
 
 - The discussion list updates itself as discussions are started and replied to, respecting each viewer's permissions and subscriptions.
+- Permanently deleted discussions disappear for people who could see them. From Flarum 2.1.2, this includes deleting the only post in a discussion, even if that post was awaiting approval.
 - Notifications arrive without a refresh, including likes, replies and flags.
 - New posts appear in a discussion people are already reading.
 - A typing indicator shows how many people are currently writing a reply.

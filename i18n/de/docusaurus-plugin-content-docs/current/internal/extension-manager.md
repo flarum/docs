@@ -11,6 +11,7 @@ This page describes the extension manager up to Flarum 2.0. Flarum 2.1 replaced 
 ## Inhalt
 
 - Installieren, Aktualisieren und Entfernen von Erweiterungen.
+- [Flarum Libraries](#flarum-libraries).
 - [Nach Updates suchen](#checking-for-updates).
 - [Global Flarum-Update](#global-flarum-updates).
 - [Patch-Minor Flarum-Updates](#patch-minor-flarum-updates).
@@ -57,6 +58,14 @@ In Anbetracht dessen, dass dies noch experimentell ist und insbesondere aus Grü
 ### Befehlsfehler
 
 Wenn ein Composer-Befehl fehlschlägt (erkannt durch den Exit-Code), wird eine Ausnahme ausgelöst, die einen Grund enthält, der von der Ausnahme basierend auf dem Ausgabetext des Befehls erraten wird. Geschätzte Ursachen werden im Frontend in ordnungsgemäß erklärende Warnmeldungen umgewandelt.
+
+## Flarum Libraries
+
+From Flarum 2.1.2, you can find and install Flarum libraries here too. In **Extension Manager → Find extensions**, select **Libraries** to browse and search Packagist for packages declared as `flarum-library`. Extension Manager offers installation for releases that declare a compatible `flarum/core` requirement. Check the package's documentation for setup, such as adding an extender to your forum's `extend.php`, and use Composer if you need to remove the library.
+
+In **Extension Manager → Installed**, select **Libraries** to see the Composer libraries your forum requires directly. You can see their installed versions and available updates there.
+
+The core admin dashboard also lists installed `flarum-library` packages and their versions under **Tools → System Info**, including on forums where Extension Manager is disabled. The same inventory appears in `php flarum info`.
 
 ## Nach Updates suchen
 
