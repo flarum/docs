@@ -44,9 +44,11 @@ To embed several discussions on one page, give each iframe its own `id`, or a sh
 
 ## What readers see
 
-The embedded discussion shows its posts and the reply box, without the forum's header and navigation. Next to the posts are the **Reply** button and a link with the number of comments, which opens the discussion on the forum.
+The embedded discussion shows its posts and the reply box, without the forum's header and navigation, or the custom header and footer set on the **Appearance** page. Next to the posts are the **Reply** button and a link with the number of comments, which opens the discussion on the forum.
 
-Links inside the embed, such as a post's permalink or a member's name, open the forum in a new tab.
+Links inside the embed, such as a post's permalink, a member's name or a link or mention in a post, open in a new tab.
+
+Before Flarum 2.1.2, the custom header and footer also showed in the embed, and links and mentions in a post opened inside it. Scripts and styles added through the custom header or footer, such as analytics, no longer load in the embed; the forum's custom CSS still applies.
 
 ## Logging in and replying
 
