@@ -6,6 +6,18 @@ If you need help applying these changes or using new features, please start a di
 
 :::
 
+## 2.1.2 Changes
+
+### Logo in the Phone Header
+
+Admins can now show the forum's logo in the header on phones, with the page's navigation in a row below it. It is a trial, off by default, and pages look the same as before while it is off. To work with it on, a theme or extension that changes the phone header may need to:
+
+* **Style both logos.** The one in the phone header is outside `#home-link`. Use the `Header-logo` class, which the images in both have.
+* **Leave room for the row.** Add `var(--title-row-offset, 0px)` to `--header-height-phone` for anything that stays below the header on phones.
+* **Update a copied view.** A theme that overrides the `flarum::frontend.forum` view with its own copy needs core's changes to it, or the setting does nothing.
+
+`(new Extend\Theme())->phoneHeaderLogo()` turns it on or off from an extension, and the new `Logo` component (`flarum/forum/components/Logo`) and `flarum.forum::frontend.logo` view render the logo in both places. See [Logo in the Phone Header](theme.md#logo-in-the-phone-header).
+
 ## 2.1 Changes
 
 ![Flarum 2.1: your forum, connected. AI connections, MCP server, OAuth + OpenID Connect, installable web app.](/img/docs/flarum-2.1-header.png)
