@@ -42,8 +42,29 @@ The following attrs are useful to keep in mind:
 
 - The `type` attr will apply the `Alert--{type}` css class. `success` will yield a green alert, `error` a red alert, and an empty `type` a yellow alert.
 - The `dismissible` attr will dictate whether a dismiss button will be shown.
-- The `ondismiss` attr can be used to provide a callback which will run when the alert is dismissed.
+- The `ondismiss` attr can be used to provide a callback which will run when the user dismisses the alert. It doesn't run when the alert closes by itself.
 - Components provided in the `controls` attr will be shown after alert children.
+- The `dismissAfter` attr sets how long the alert stays, in milliseconds. Pass `false` to keep it open until it is dismissed. See below.
+
+### Closing Alerts Automatically
+
+From Flarum 2.2, an alert shown with `app.alerts.show()` can close by itself:
+
+```js
+app.alerts.show({ type: 'success', dismissAfter: 5000 }, message);
+```
+
+Without `dismissAfter`, a `success` alert closes after 10 seconds, as long as it can be dismissed and has no `controls`. Every other alert stays until it is dismissed, and so do alerts that use a custom component.
+
+If a `success` alert contains something to act on in its text, such as a link or a code to copy, keep it open:
+
+```js
+app.alerts.show({ type: 'success', dismissAfter: false }, message);
+```
+
+The time stands still while the mouse is over the alert, while it has keyboard focus, and while the browser tab is hidden, so there is no need for a timer of your own.
+
+An `Alert` component that you render directly in a page is part of that page, and never closes by itself.
 
 ## Modals
 
