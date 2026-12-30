@@ -219,7 +219,7 @@ Updates the named packages (as `vendor/name`), as the same run the extension man
 
 When `flarum/core` is updated, installed packages whose version the newer Flarum doesn't work with are updated with it, even if you didn't name them, and the command lists them. If the last check is out of date, it checks again first. If your `composer.json` pins one of those packages to an exact version, it needs `--repin` too; any other requirement that leaves out the new release has to be changed by hand.
 
-- `--all`: update every package the last check found a newer version for, instead of naming them. If that check is no longer fresh, run `extension-manager:check --force` first.
+- `--all`: update every package the last check found a newer version for, instead of naming them. If that check is no longer fresh, run `extension-manager:check --force` first. If something keeps Flarum itself from the newest release, the command says what, and still updates the others.
 - `--repin`: allow changing a requirement your `composer.json` pins to an exact version, to the version the check found. Without it, a pinned package is refused.
 - `--nightly`: move Flarum and its bundled extensions to the nightly development build. Undoing it returns them to the release they were on.
 - `--resume`: carry on with the run already in progress, for example one left behind by a closed browser tab, instead of starting a new one.
