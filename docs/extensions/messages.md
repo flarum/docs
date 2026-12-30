@@ -254,7 +254,7 @@ Set these on the **Permissions** page of the admin panel:
 | Extension | What it adds to Messages |
 | --- | --- |
 | [Realtime](realtime.md) | New messages appear in an open conversation as they are sent, for everyone in it, including the members of groups it was sent to, and edits, deletions, restored messages and likes show straight away; the header's count, and the count of [reported messages](#reporting-messages), update straight away; members see when the other person is typing, and [read receipts](#read-receipts) update as members read. |
-| Mentions | Members can mention other members and posts in their messages. |
+| [Mentions](mentions.md) | Members can mention other members and posts in their messages. |
 | Likes | Members can [like messages](#likes), and are alerted when someone likes theirs. |
 | Flags | Members can [report messages](#reporting-messages) to moderators, who read a copy of what was reported but never the conversation. |
 | [MCP](mcp.md) | AI assistants connected to the forum through MCP can list and read the member's conversations, send messages, mark conversations read, delete the member's own messages, and leave or rename group conversations, with the member's own permissions. |

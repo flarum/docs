@@ -154,7 +154,7 @@ These tools are offered while the extension they belong to is enabled.
 | --- | --- | --- | --- |
 | [Tags](tags.md) | `list_tags` | The tags, in order, and where the member can start discussions. `search_discussions` can then filter by tag, and `start_discussion` can tag the new discussion, adding the parent of a child tag. | Read |
 | Likes | `like_post`, `unlike_post` | Like a post, or remove the like. | Write |
-| Subscriptions | `follow_discussion` | Follow a discussion, ignore it, or go back to the default. | Write |
+| [Subscriptions](subscriptions.md) | `follow_discussion` | Follow a discussion, ignore it, or go back to the default. | Write |
 | [Messages](messages.md) | `list_conversations`, `read_conversation` | The member's private conversations, and their messages. Reading doesn't mark a conversation as read. | Read |
 | [Messages](messages.md) | `send_message` | Send a private message, in a conversation or to members by username. | Write |
 | [Messages](messages.md) | `mark_conversations_read` | Mark some conversations as read, or all of them. | Write |

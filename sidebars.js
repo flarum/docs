@@ -74,12 +74,14 @@ module.exports = {
         'extensions/gdpr',
         'extensions/markdown',
         'extensions/mcp',
+        'extensions/mentions',
         'extensions/messages',
         'extensions/nicknames',
         'extensions/oauth-provider',
         'extensions/realtime',
         'extensions/statistics',
         'extensions/sticky',
+        'extensions/subscriptions',
         'extensions/suspend',
         'extensions/tags'
       ]
