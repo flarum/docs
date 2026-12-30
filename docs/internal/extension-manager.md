@@ -53,7 +53,7 @@ When a composer command fails (recognised by the exit code), an exception is thr
 
 ## Flarum Libraries
 
-In **Extension Manager → Find extensions**, select **Libraries** to browse and search Packagist for packages declared as `flarum-library`. Extension Manager offers installation for releases that declare a compatible `flarum/core` requirement. Check the package's documentation for setup, such as adding an extender to your forum's `extend.php`, and use Composer if you need to remove the library.
+From Flarum 2.1.2, you can find and install Flarum libraries here too. In **Extension Manager → Find extensions**, select **Libraries** to browse and search Packagist for packages declared as `flarum-library`. Extension Manager offers installation for releases that declare a compatible `flarum/core` requirement. Check the package's documentation for setup, such as adding an extender to your forum's `extend.php`, and use Composer if you need to remove the library.
 
 In **Extension Manager → Installed**, select **Libraries** to see the Composer libraries your forum requires directly. You can see their installed versions and available updates there.
 
