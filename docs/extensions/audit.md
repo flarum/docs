@@ -176,7 +176,7 @@ Some actions are deliberately not logged to avoid duplicates:
 
 - `cache_cleared` — the cache was cleared.
 - `discussion.created` — a discussion was started.
-- `discussion.deleted` — a discussion was permanently deleted.
+- `discussion.deleted` — a discussion was permanently deleted, including when deleting its last post removes it.
 - `discussion.hidden` — a discussion was soft-deleted.
 - `discussion.renamed` — a discussion title changed (payload: old title, new title).
 - `discussion.restored` — a soft-deleted discussion was restored.
