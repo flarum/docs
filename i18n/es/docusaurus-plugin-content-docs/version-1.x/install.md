@@ -82,7 +82,13 @@ composer create-project flarum/flarum:^1.8.0 .
 
 :::info Security advisories
 
-Composer 2.9 and later block packages that have published security advisories, and some of the libraries Flarum 1.x is built on have advisories with no fixed release for 1.x. Flarum 1.x does not use the affected code in an exploitable way, and `flarum/flarum` 1.8.22 and later tell Composer to ignore exactly those advisories, so a new install works as is. If Composer still stops with "affected by security advisories", see [Blocked by security advisories](update.md#blocked-by-security-advisories).
+Composer 2.9 and later refuse to install Flarum 1.x, because an advisory for Flarum itself affects every 1.x version and will not be fixed there. **For a new forum, [install Flarum 2](/install) instead.** If you need Flarum 1.x, read [the advisory for Flarum itself](update.md#the-advisory-for-flarum-itself) first, then create the project without installing it, add the entry shown there, and install:
+
+```bash
+composer create-project flarum/flarum:^1.8.0 . --no-install
+# add the entry to config → audit → ignore in composer.json
+composer install
+```
 
 :::
 
