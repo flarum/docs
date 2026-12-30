@@ -85,7 +85,7 @@ return [
 
 A splash screen image is scaled to cover each screen and cropped from the middle, so keep what matters near the centre. Images at least 1320 by 2868 pixels, or 2868 by 1320 for landscape, stay sharp on every screen. It is only shown with an app icon, as the forum only opens as an app with one, and admins can still turn opening as an app off.
 
-Each image goes through the same steps as an uploaded one. A raster logo is stored at the [logo size and quality](#logo-size-and-quality), and an SVG logo is used as it is. The favicon becomes a `.ico` and a PNG, and the app icon becomes Apple's touch icon, the web app manifest's icons and a maskable icon. Without `emailLogo()`, emails use a copy of the logo, unless it is an SVG.
+Each image goes through the same steps as an uploaded one. A raster logo is stored at the [logo size and quality](#logo-size-and-quality), and an SVG logo is used as it is. From Flarum 2.1.2, an SVG logo that has a `viewBox` but no size of its own (no `width` or `height`, or only percentages) is given one at that logo height, as browsers need it to show the logo in the header. The favicon becomes a `.ico` and a PNG, and the app icon becomes Apple's touch icon, the web app manifest's icons and a maskable icon. Without `emailLogo()`, emails use a copy of the logo, unless it is an SVG.
 
 The images are drawn into the forum's assets once, and again only when a file's contents or one of its options change. The files an image no longer uses are kept for 30 days, for cached pages and emails that still show them. An image that can't be read is logged and left out. On the Appearance page, admins see the images the theme sets, marked as set by your extension, but can't change them.
 
