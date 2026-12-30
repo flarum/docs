@@ -11,6 +11,7 @@ This page describes the extension manager up to Flarum 2.0. Flarum 2.1 replaced 
 ## Nội dung
 
 - Cài đặt, Cập nhật và Xoá tiện ích mở rộng.
+- [Flarum Libraries](#flarum-libraries).
 - [Kiểm tra bản cập nhật](#checking-for-updates).
 - [Cập nhật toàn bộ Flarum](#global-flarum-updates).
 - [Cập nhật từng gói Flarum nhỏ](#patch-minor-flarum-updates).
@@ -57,6 +58,14 @@ Xem xét điều này vẫn đang thử nghiệm và đặc biệt là để h�
 ### Lệnh thất bại
 
 Khi một lệnh Composer không thành công (được mã thoát nhận dạng), một ngoại lệ được đưa ra có chứa lý do ngoại lệ đó đoán ra dựa trên văn bản đầu ra của lệnh. Các nguyên nhân được phỏng đoán hiển thị thành các thông báo cảnh báo giải thích thích hợp trên giao diện người dùng.
+
+## Flarum Libraries
+
+From Flarum 2.1.2, you can find and install Flarum libraries here too. In **Extension Manager → Find extensions**, select **Libraries** to browse and search Packagist for packages declared as `flarum-library`. Extension Manager offers installation for releases that declare a compatible `flarum/core` requirement. Check the package's documentation for setup, such as adding an extender to your forum's `extend.php`, and use Composer if you need to remove the library.
+
+In **Extension Manager → Installed**, select **Libraries** to see the Composer libraries your forum requires directly. You can see their installed versions and available updates there.
+
+The core admin dashboard also lists installed `flarum-library` packages and their versions under **Tools → System Info**, including on forums where Extension Manager is disabled. The same inventory appears in `php flarum info`.
 
 ## Kiểm tra các bản cập nhật
 
