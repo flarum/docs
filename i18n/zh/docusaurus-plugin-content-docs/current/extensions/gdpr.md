@@ -103,6 +103,8 @@ The archive contains:
 
 Opening the link doesn't confirm the request by itself, so mail security scanners, which open links in incoming mail, can't confirm it for the member. This applies from Flarum 2.0.1. Before then, opening the link confirmed the request.
 
+From Flarum 2.1.2, a member who gives a wrong password 5 times has to wait up to 5 minutes before trying again. Wrong passwords given when changing their email address count too. They can still log in meanwhile.
+
 The member can cancel the request from the same place while it waits for their confirmation or for a moderator, but not once it is being processed. A moderator with **Process erasure requests** can also cancel it until then. The member gets a notification and an email when a request is cancelled, and a final email when their account has been erased.
 
 ## Handling erasure requests
