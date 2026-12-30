@@ -197,6 +197,12 @@ class SomeClass
 
 Most of Flarum's domain events are listed in the [API documentation](https://api.docs.flarum.org/php/master/search.html?search=Event). A few lifecycle events are worth calling out specifically.
 
+### `Flarum\Discussion\Event\Deleted`
+
+Fired after a discussion is permanently deleted. From Flarum 2.1.2, this also covers the discussion that is automatically removed when its last post is permanently deleted. The event carries the actor from the post deletion when available.
+
+For API requests that delete the last post, `Flarum\Discussion\Event\Deleting` runs before the post is removed. Listeners can still read the post and check who can see the discussion at that point.
+
 ### `Flarum\Foundation\Event\ApplicationBooted`
 
 Fired after the application has finished booting — all service providers have registered and booted, and all extension extenders have been applied — but before any HTTP request is handled. This is the earliest reliable point at which all bindings, extensions, and settings are fully available.
