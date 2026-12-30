@@ -177,7 +177,7 @@ Each individual extension page of the admin dashboard provides a convenient way 
 
 - Enable or disable the extension.
 - See the settings provided by the extension, and change them.
-- Revert an extension's migrations to remove any database modifications it made (this can be done with the Purge button). This will remove ALL data associated with the extension, and is irreversible. It should only be done when you're removing an extension, and don't plan to install it again. It is also entirely optional.
+- Revert an extension's migrations to remove any database modifications it made (this can be done with the Purge button). This will remove ALL data associated with the extension, and is irreversible. It should only be done when you're removing an extension, and don't plan to install it again. It is also entirely optional. From Flarum 2.2, purging also undoes what other extensions declared they set up to work with it (such as a link from their own tables to its tables), and they set it up again if you install the extension again.
 - See the extension's README, if it has one.
 - See the extension's version.
 - Remove the extension's files, once it is disabled, if the extension manager is installed.
