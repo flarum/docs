@@ -153,7 +153,7 @@ To delete only older entries while keeping recent ones, use the `--before` optio
 php flarum audit:clear --before="-1 year"
 ```
 
-On a forum that sees many failed logins, running this on a schedule keeps the log from growing without limit. Deleting entries with `--before` is itself logged as `audit_log_cleared`. Add `--force` to skip the confirmation prompt. Run `php flarum audit:clear --help` for all options.
+On a forum that sees many failed logins or wrong password confirmations, running this on a schedule keeps the log from growing without limit. Deleting entries with `--before` is itself logged as `audit_log_cleared`. Add `--force` to skip the confirmation prompt. Run `php flarum audit:clear --help` for all options.
 
 ## Logged actions
 
@@ -176,7 +176,7 @@ Some actions are deliberately not logged to avoid duplicates:
 
 - `cache_cleared` — the cache was cleared.
 - `discussion.created` — a discussion was started.
-- `discussion.deleted` — a discussion was permanently deleted.
+- `discussion.deleted` — a discussion was permanently deleted, including when deleting its last post removes it.
 - `discussion.hidden` — a discussion was soft-deleted.
 - `discussion.renamed` — a discussion title changed (payload: old title, new title).
 - `discussion.restored` — a soft-deleted discussion was restored.
@@ -202,7 +202,7 @@ Some actions are deliberately not logged to avoid duplicates:
 - `user.avatar_changed` — a user avatar was replaced.
 - `user.avatar_removed` — a user avatar was removed.
 - `user.created` — an account was created.
-- `user.deleted` — an account was permanently deleted.
+- `user.deleted` — an account was permanently deleted. From Flarum 2.1.2, this includes accounts deleted through GDPR, which log [`user.gdpr_deleted`](#flarum-gdpr) as well.
 - `user.email_bounced` — mail to a user's address bounced permanently, as reported by the [mail provider](../mail.md#bounce-handling) (payload: reason). Recorded for each account using the address; when none does, one entry records the address instead.
 - `user.email_complained` — a user marked mail from the forum as spam, as reported by the mail provider. Recorded for each account using the address; when none does, one entry records the address instead.
 - `user.email_changed` — a user email changed (payload: old email, new email).
@@ -215,6 +215,7 @@ Some actions are deliberately not logged to avoid duplicates:
 - `user.login_failed` — a login was refused because the username, email or password was wrong (payload: whether an account matched; the matched user is recorded, the username or email typed never is, since it may be a mistyped password). Logged as a guest with the requester's IP, so repeated failures from one address, or against one account, show a password-guessing attempt. Logins refused for too many failed attempts are not logged again.
 - `user.password_changed` — a user password was changed.
 - `user.password_change_requested` — a password reset token was issued for a user.
+- `user.password_confirmation_failed` — a signed-in user gave a wrong password, or none, to confirm an action such as changing their email address or requesting erasure (payload: user ID). Recorded from Flarum 2.1.2, for any extension that checks passwords with core's `PasswordConfirmation`. One entry is usually a typing mistake; several in a row can mean that someone else is using the account, so compare the IP address with the member's other entries. Attempts refused after too many wrong passwords are not logged.
 - `user.password_reset_attempted` — a password reset was requested via `/forgot` (payload: whether an account matched; the email is stored only when no account matched, otherwise each matched user is recorded). Captured at the HTTP layer, so it retains the requester's IP and records attempts for unknown emails.
 - `user.provider_connected` — a social login was connected to an account (payload: provider, identifier).
 - `user.username_changed` — a username was changed (payload: old username, new username).
