@@ -85,7 +85,7 @@ return [
 
 A splash screen image is scaled to cover each screen and cropped from the middle, so keep what matters near the centre. Images at least 1320 by 2868 pixels, or 2868 by 1320 for landscape, stay sharp on every screen. It is only shown with an app icon, as the forum only opens as an app with one, and admins can still turn opening as an app off.
 
-Each image goes through the same steps as an uploaded one. A raster logo is stored at the [logo size and quality](#logo-size-and-quality), and an SVG logo is used as it is. The favicon becomes a `.ico` and a PNG, and the app icon becomes Apple's touch icon, the web app manifest's icons and a maskable icon. Without `emailLogo()`, emails use a copy of the logo, unless it is an SVG.
+Each image goes through the same steps as an uploaded one. A raster logo is stored at the [logo size and quality](#logo-size-and-quality), and an SVG logo is used as it is. From Flarum 2.1.2, an SVG logo that has a `viewBox` but no size of its own (no `width` or `height`, or only percentages) is given one at that logo height, as browsers need it to show the logo in the header. The favicon becomes a `.ico` and a PNG, and the app icon becomes Apple's touch icon, the web app manifest's icons and a maskable icon. Without `emailLogo()`, emails use a copy of the logo, unless it is an SVG.
 
 The images are drawn into the forum's assets once, and again only when a file's contents or one of its options change. The files an image no longer uses are kept for 30 days, for cached pages and emails that still show them. An image that can't be read is logged and left out. On the Appearance page, admins see the images the theme sets, marked as set by your extension, but can't change them.
 
@@ -139,6 +139,96 @@ From Flarum 2.1, the forum opens as an app from the home screen while the admin'
 While it is on, forums served over HTTPS (or from `localhost`) register a [service worker](frontend.md#service-worker) that shows an offline page when the forum can't be reached.
 
 `flarum/core` 2.1 conflicts with `fof/pwa` before 2.1, which registers the same `/sw` and `/offline` routes.
+
+## Logo in the Phone Header
+
+On a phone, the header shows the page's navigation, and the logo is in the menu. From Flarum 2.1.2, admins can turn on **Show the logo in the header on phones** on the Appearance page. The logo is then in the header, and the navigation (`.App-titleControl`) in a row below it, which hides while the reader scrolls down and comes back when they scroll up. It is off by default.
+
+:::caution
+
+This is a trial for now. The row's markup, class names and CSS variables may still change.
+
+:::
+
+### Turning It On or Off
+
+A theme can make the choice itself with the `Theme` extender:
+
+```php
+use Flarum\Extend;
+
+return [
+    (new Extend\Theme())
+        ->phoneHeaderLogo(true),
+];
+```
+
+Pass `false` to keep the logo in the menu. Admins see the choice on the Appearance page, marked as set by your extension, but can't change it. If several extensions make one, the last to load wins.
+
+The argument can also be a callable, or the name of an invokable class. Flarum calls it on each request, with its parameters resolved from the container. Return `null` to make no choice, which leaves it to the other extensions and then to the admin:
+
+```php
+use Flarum\Extend;
+use Flarum\Settings\SettingsRepositoryInterface;
+
+return [
+    (new Extend\Theme())
+        ->phoneHeaderLogo(fn (SettingsRepositoryInterface $settings) => $settings->get('acme-theme.layout') === 'classic' ? false : null),
+];
+```
+
+In the frontend, `app.forum.attribute('phoneHeaderLogo')` says whether the logo is in the phone header.
+
+### Styling the Phone Header
+
+The logo in the phone header is in `.App-phoneLogo`, outside `#home-link`, so styles for `#home-link` don't reach it. Its images have the `Header-logo` class, like those in the header: use that to style both.
+
+Anything that stays below the header on phones has to leave room for the row:
+
+```less
+@media @phone {
+  .AcmeToolbar {
+    position: sticky;
+    top: calc(~"var(--header-height-phone) + var(--title-row-offset, 0px)");
+  }
+
+  .titleRowHidden .AcmeToolbar {
+    top: var(--header-height-phone);
+  }
+}
+```
+
+`--title-row-offset` is the row's height on pages that have one, and isn't set anywhere else, so keep the `0px` fallback. It stays the same while the row is hidden, when `.App` has the `titleRowHidden` class. To change the row's height, 40px by default, set `--title-row-height-phone` on `:root`.
+
+### Changing the Logo
+
+What is inside the links to the home page, in the header and the phone header, is the `Logo` component. Its `view()` shows the logo with `image()`, or the forum's title with `title()` when there is no logo. The `phone` attribute is `true` for the one in the phone header, so you can change both, or only one:
+
+```jsx
+import app from 'flarum/forum/app';
+import { override } from 'flarum/common/extend';
+import Logo from 'flarum/forum/components/Logo';
+
+app.initializers.add('acme-theme', () => {
+  override(Logo.prototype, 'view', function (original) {
+    if (!this.attrs.phone) return original();
+
+    return (
+      <img
+        className="Header-logo"
+        src={app.forum.attribute('assetsBaseUrl') + '/extensions/acme-theme/mark.svg'}
+        alt={app.forum.attribute('title')}
+        width={30}
+        height={30}
+      />
+    );
+  });
+});
+```
+
+This shows a smaller mark on phones, from the extension's `assets` folder, and leaves the logo in the header as it is.
+
+The server renders the logo first, and that stays in place unless an initializer changes the component. To have your change there from the start, [override](views.md#overriding-views) the `flarum.forum::frontend.logo` view too.
 
 ## Logo Size and Quality
 
