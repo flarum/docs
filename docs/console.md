@@ -217,7 +217,7 @@ It is scheduled to run once a day through the [scheduler](scheduler.md).
 
 Updates the named packages (as `vendor/name`), as the same run the extension manager's admin page starts: journalled, with rollback copies of what it replaces, and finished the same way (migrations, assets, caches, formatter, and a check that the site still answers). It prints the run's log as it goes, and exits with a non-zero status if the update fails, or finishes without changing any package. With `--all` and nothing newer to install, it starts no run and exits with status 0. It only updates: install and remove extensions from the admin page or with Composer.
 
-When `flarum/core` is updated, installed packages whose version the newer Flarum doesn't work with are updated with it, even if you didn't name them. The command lists them; if your `composer.json` pins one of them to an exact version, it needs `--repin` too.
+When `flarum/core` is updated, installed packages whose version the newer Flarum doesn't work with are updated with it, even if you didn't name them, and the command lists them. If the last check is out of date, it checks again first. If your `composer.json` pins one of those packages to an exact version, it needs `--repin` too; any other requirement that leaves out the new release has to be changed by hand.
 
 - `--all`: update every package the last check found a newer version for, instead of naming them. If that check is no longer fresh, run `extension-manager:check --force` first.
 - `--repin`: allow changing a requirement your `composer.json` pins to an exact version, to the version the check found. Without it, a pinned package is refused.
