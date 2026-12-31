@@ -83,7 +83,7 @@ return [
 | `appIcon(string\|callable $file, string\|callable\|null $background = null)` | The icon phones show when the forum is added to a home screen, from a square PNG, JPEG, WebP or GIF at least 512px. The background colour fills its transparent parts on iPhones and iPads and the space around it on Android, and defaults to the one set on the Appearance page. |
 | `splashScreen(string\|callable $file, string\|callable\|null $landscape = null)` | The splash screen iPhones and iPads show while the forum [opens as an app](#opening-as-an-app), in place of the one drawn from the app icon, from a PNG, JPEG, WebP or GIF, and optionally a landscape one for screens held sideways. Android can only show the app icon, so it keeps showing that. |
 
-A splash screen image is scaled to cover each screen and cropped from the middle, so keep what matters near the centre. Images at least 1320 by 2868 pixels, or 2868 by 1320 for landscape, stay sharp on every screen. It is only shown with an app icon, as the forum only opens as an app with one, and admins can still turn opening as an app off.
+A splash screen image is scaled to cover each screen and cropped from the middle, so keep what matters near the centre. Images at least 1320 by 2868 pixels, or 2868 by 1320 for landscape, stay sharp on every screen. It is only shown with an app icon, as the forum only opens as an app with one, and admins can still turn opening as an app off, unless the theme [decides that](#opening-as-an-app).
 
 Each image goes through the same steps as an uploaded one. A raster logo is stored at the [logo size and quality](#logo-size-and-quality), and an SVG logo is used as it is. From Flarum 2.1.2, an SVG logo that has a `viewBox` but no size of its own (no `width` or `height`, or only percentages) is given one at that logo height, as browsers need it to show the logo in the header. The favicon becomes a `.ico` and a PNG, and the app icon becomes Apple's touch icon, the web app manifest's icons and a maskable icon. Without `emailLogo()`, emails use a copy of the logo, unless it is an SVG.
 
@@ -137,6 +137,16 @@ Pages link the manifest once there is an app icon, or an extension has changed i
 From Flarum 2.1, the forum opens as an app from the home screen while the admin's **Open as an app from the home screen** setting is on and there is an app icon. It is on for new forums and off for forums upgraded from 2.0. Opened as an app, the forum shows a splash screen while it loads, set with `splashScreen()` or drawn from the app icon, and gets pull-to-refresh.
 
 While it is on, forums served over HTTPS (or from `localhost`) register a [service worker](frontend.md#service-worker) that shows an offline page when the forum can't be reached.
+
+From Flarum 2.1.3, a theme can make the choice itself with `openAsApp()`. Set an app icon too, as the forum only opens as an app with one:
+
+```php
+(new Extend\Theme())
+    ->appIcon(__DIR__.'/resources/app-icon.png')
+    ->openAsApp(),
+```
+
+Pass `false` to open the forum in the browser. As with [the logo in the phone header](#turning-it-on-or-off), admins see the choice on the Appearance page but can't change it, the last extension to make one wins, and the argument can be a callable that returns `null` to make none. Keep a callable cheap, as it can run several times in a request, and have it choose the same for every visitor.
 
 `flarum/core` 2.1 conflicts with `fof/pwa` before 2.1, which registers the same `/sw` and `/offline` routes.
 
