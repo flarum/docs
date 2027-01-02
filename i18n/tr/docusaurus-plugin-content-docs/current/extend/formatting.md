@@ -52,6 +52,25 @@ return [
 
 With a good understanding of TextFormatter, this will allow you to achieve anything from simple BBCode tag additions to more complex formatting tasks like Flarum's **Mentions** extension.
 
+## Links Shown as Something Else
+
+An extension can show an address the writer pasted as something richer, such as a card or a title with an icon. Give the link the `data-bare-url` attribute, so that Flarum knows that its content stands in for the address:
+
+```html
+<a href="https://example.com/packages/1" data-bare-url>
+  <img src="…" alt=""> A package <span>1,234 downloads</span>
+</a>
+```
+
+When a reader quotes the post with the **Mentions** extension, the quote then holds the address, and the reply can show it as a card again. Without the attribute, the quote holds a link with all the text of the card.
+
+- The attribute goes on the `<a>` itself, and needs no value. The address quoted is the link's `href`, exactly as it is written.
+- Use it only where the writer gave the address alone. When they wrote the link's text themselves, leave it out, so that the quote keeps their words.
+- Use only inline elements, such as `<span>`, inside the link: a block element in a paragraph makes the browser split the link in two, and the address is quoted twice.
+- A reader who selects only some of the text inside the link still quotes the words they selected.
+
+The attribute needs `flarum/mentions` 2.1.3 or later. Earlier versions ignore it.
+
 ## Changing post HTML in the browser
 
 Formatting on the backend is the right place for most changes, as the HTML is rendered once and cached. When you must change a post's HTML in the browser instead, for example to wrap its images for a lightbox, from Flarum 2.1 you can override the `contentHtml()` method of `flarum/forum/components/Comment`. It returns the HTML that the post body renders, so [`override`](frontend.md#extend-and-override) it and transform the original; `extend` can't change a return value:
