@@ -61,6 +61,38 @@ The **Find extensions** tab only searches Packagist. To install an extension fro
 
 A newly installed extension is disabled. Enable it from its page in the admin dashboard.
 
+### Packages without a download
+
+The extension manager installs and updates extensions from a download: an archive of the release, which Composer records for packages hosted on GitHub, GitLab, Bitbucket or Codeberg. It can't install or update a package that has none:
+
+- an extension hosted on another git server, unless its author declares a download;
+- a metapackage without a download;
+- a package from a folder on your server (added as **Folder on this server** on the **Sources** tab).
+
+When an install or update includes one, the extension manager stops while it works out what changes, before anything is downloaded or changed, and says which package it is. It also shows the commands that make the same change on the command line. Run them in your Flarum directory, in the order shown. For an update, they look like this:
+
+```bash
+composer update vendor/package --with-dependencies
+php flarum migrate
+php flarum assets:publish
+php flarum cache:clear
+```
+
+Since the run changed nothing, it offers nothing to undo afterwards. For a package on another git server, Composer needs git on your server. An extension installed this way is disabled until you enable it, as usual. **Update all** stops too when it includes such a package: you can try updating the others one at a time.
+
+:::tip For extension authors
+
+If your extension is hosted on another git server, declare a download for each release in its `composer.json`, such as the zip your server offers for the release's tag:
+
+```json
+"dist": {
+    "type": "zip",
+    "url": "https://git.example.com/acme/flarum-extension/archive/v1.0.0.zip"
+}
+```
+
+:::
+
 ### Through the command line
 
 Just like Flarum, extensions are installed through [Composer](https://getcomposer.org), using SSH. To install a typical extension:
@@ -105,7 +137,7 @@ Nothing is deleted during an update: the versions it replaced are kept as rollba
 
 ![The Recent updates tab](/img/docs/extension-manager-history.png)
 
-If an update contains a database change that can't be reversed, it can't be undone.
+If an update contains a database change that can't be reversed, it can't be undone. An update that stopped before changing anything has nothing to undo, so it offers no **Undo this update**.
 
 Rollback copies are kept for 30 days or for the last 5 updates, whichever keeps more, and the copies the latest update needs are never removed. You can change both numbers, see how much space the copies take, and click **Tidy now** under **Rollback copies** on the **This host** tab. The extension manager also tidies them after every update, and once a day through the scheduler (see [`extension-manager:prune`](console.md#extension-manager-prune)).
 
