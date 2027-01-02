@@ -625,7 +625,8 @@ $ flarum-cli infra frontendTesting
 
 :::info Prerequisites
 
-- **`@flarum/jest-config` 2.0.2 or newer.** Standalone (Composer-installed) extensions need the core-resolution and alias support added in 2.0.2 — including the `flarum/...` import alias your own components use. Earlier versions only work inside the `flarum/framework` monorepo.
+- **Node.js 22.22.2, 24.15 or 26**, or a later release of one of those. `@flarum/jest-config` 2.3 needs it, on your machine and in CI. The [reusable frontend workflow](github-actions.md#frontend) uses Node.js 26 unless you set `node_version`.
+- **`@flarum/jest-config` 2.3.0 or newer.** If your extension already has tests written for an older version, see [Upgrading to `@flarum/jest-config` 2.3](#upgrading-to-flarumjest-config-23).
 - **Flarum core installed via Composer**, so that its frontend source is present at `vendor/flarum/core/js`. The Jest config resolves core from there (or from the monorepo, if you are developing inside `flarum/framework`). If you have run `composer install` for your extension, this is already the case.
 
 :::
@@ -633,7 +634,7 @@ $ flarum-cli infra frontendTesting
 First, you need to install the Jest config dev dependency:
 
 ```bash
-$ yarn add --dev @flarum/jest-config@^2.0.2
+$ yarn add --dev @flarum/jest-config@^2.3.0
 ```
 
 `@flarum/jest-config` also carries the frontend dependencies core needs at test time (Mithril, dayjs, and so on), so this single install — run in your extension's `js` directory, as usual — provides everything. You do **not** need to install anything inside `vendor`.
@@ -857,6 +858,21 @@ module.exports = require('@flarum/jest-config')({
 ```
 
 With a limit set, Jest always runs tests in workers. To debug them in a single process, use `yarn test --runInBand`.
+
+### Upgrading to `@flarum/jest-config` 2.3 {#upgrading-to-flarumjest-config-23}
+
+Version 2.3 runs tests in a current version of [jsdom](https://github.com/jsdom/jsdom), the browser environment that Jest tests run in. Check your Node.js version against the prerequisites above, including any `node_version` you set in your GitHub workflow. Some tests may need changes:
+
+- Remove `testEnvironment: 'jsdom'` and `@jest-environment jsdom` overrides. `jest-environment-jsdom` is no longer installed, and the Flarum config sets its own environment.
+- Pass a custom user agent as `testEnvironmentOptions: { resources: { userAgent: '…' } }`, not `{ userAgent: '…' }`.
+- `window.location` can't be replaced, and its methods can't be mocked. To check for a navigation, spy on `console.error`: jsdom logs `Not implemented: navigation to another Document`, twice for each navigation.
+- `window.scrollY` is a getter. Mock it with `jest.spyOn(window, 'scrollY', 'get')`.
+- `select()` fires its `select` event asynchronously, as browsers do, so wait for it before checking the result.
+- jsdom applies more of the browser's default styles, such as a list's padding, and may write CSS values differently (`80%` as `80% auto`).
+
+If `check-typings` reports that a `NodeListOf` has no `[Symbol.iterator]()`, update `flarum-tsconfig` to 2.0.1 or newer.
+
+npm and pnpm also install `@types/jsdom`, whose current versions need TypeScript 5.3 or newer. Yarn 1 only warns that it's missing, which is harmless.
 
 ### 启动Flarum应用
 

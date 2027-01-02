@@ -54,7 +54,7 @@ js
   "name": "@acme/flarum-hello-world",
   "dependencies": {
     "@flarum/prettier-config": "^1.0.0",
-    "flarum-tsconfig": "^2.0.0",
+    "flarum-tsconfig": "^2.0.1",
     "flarum-webpack-config": "^3.0.0",
     "prettier": "^2.5.1",
     "typescript": "^4.5.4",
